@@ -1,0 +1,4847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Treino Show</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Show">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0b0b0d;
+    --card-bg: #16161a;
+    --accent: #6ee7b7;
+    --text: #f4f4f5;
+    --muted: #8a8a92;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: linear-gradient(to bottom, rgba(11,11,13,0.97), rgba(11,11,13,0.85));
+    backdrop-filter: blur(8px);
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #232327;
+  }
+
+  header h1 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .upload-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .upload-btn {
+    flex: 1;
+    text-align: center;
+    background: var(--accent);
+    color: #07261c;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    border: none;
+  }
+
+  .clear-btn {
+    background: #232327;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+  }
+
+  input[type="file"] { display: none; }
+
+  .hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #1b1b20;
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+  }
+
+  /* When no footer content, restore full radius via cell-wrapper */
+  .cell-wrapper {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #111115;
+  }
+
+  .cell-footer:empty + * { display: none; }
+
+  .cell video,
+  .cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #1b1b20;
+    display: block;
+    transform-origin: center center;
+  }
+
+  .type-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    padding: 3px 7px;
+    border-radius: 8px;
+    pointer-events: none;
+    text-transform: uppercase;
+    z-index: 5;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+  }
+
+  .delete-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+  }
+
+  .download-btn {
+    position: absolute;
+    top: 8px;
+    left: 46px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+  }
+
+  .download-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+  }
+
+  .delete-video-btn {
+    position: absolute;
+    top: 8px;
+    left: 84px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+  }
+
+  .delete-video-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+  }
+
+  .fullscreen-btn {
+    position: absolute;
+    top: 46px; /* modo normal (ícones de editar visíveis): 2ª linha, sem colidir com o + */
+    left: 8px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 6;
+  }
+
+  /* Modo limpo (🍄 ativo): ícones de editar somem, então sobe pra mesma
+     altura do som/+ — não tem mais nada disputando espaço na linha */
+  body.tags-hidden .fullscreen-btn {
+    top: 8px;
+  }
+
+  .fullscreen-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: #fff;
+  }
+
+  /* Esconde o header (+ Adicionar mídia / Exportar / Importar) enquanto
+     o popup de vídeo em tela cheia está aberto, pra não aparecer atrás
+     dele nem por cima em nenhuma situação. */
+  body.vfs-open header {
+    visibility: hidden;
+  }
+
+  /* ── POPUP DE VÍDEO EM TELA CHEIA ── */
+  .video-fullscreen-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+    padding: 18px; /* encolhe um pouco o vídeo pra sobrar espaço nos cantos */
+    box-sizing: border-box;
+  }
+
+  .video-fullscreen-backdrop.visible {
+    display: flex;
+  }
+
+  .vfs-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    cursor: pointer;
+  }
+
+  /* ── Checklist do vídeo, num cantinho do fullscreen ── */
+  .vfs-checklist {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    max-width: 148px;
+    max-height: 36vh;
+    overflow-y: auto;
+    background: #fff;
+    color: #111;
+    border-radius: 10px;
+    padding: 8px 10px;
+    z-index: 11;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+
+  .vfs-checklist.visible {
+    display: block;
+  }
+
+  .vfs-checklist-title {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #666;
+    margin-bottom: 5px;
+  }
+
+  .vfs-checklist-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 3px 0;
+    cursor: pointer;
+  }
+
+  .vfs-checklist-row input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    margin: 2px 0 0;
+    flex-shrink: 0;
+    accent-color: #16a34a;
+  }
+
+  .vfs-checklist-row span {
+    font-size: 12px;
+    line-height: 1.3;
+    color: #111;
+  }
+
+  .vfs-checklist-row.checked span {
+    text-decoration: line-through;
+    color: #999;
+  }
+
+  /* ── GATE OBRIGATÓRIO DE BACKUP (bloqueia o carregamento até importar) ── */
+  .backup-gate-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 24px;
+  }
+
+  .backup-gate-backdrop.visible {
+    display: flex;
+  }
+
+  .backup-gate-box {
+    background: #18181c;
+    border-radius: 16px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 340px;
+    border: 1px solid #2a2a2f;
+    text-align: center;
+  }
+
+  .backup-gate-box .backup-gate-icon {
+    font-size: 34px;
+    margin-bottom: 8px;
+  }
+
+  .backup-gate-box h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .backup-gate-box p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .backup-gate-import-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #07261c;
+  }
+
+  .vfs-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .vfs-restart {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    border: 2px solid rgba(255,255,255,0.25);
+    color: #fff;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .vfs-restart:active {
+    transform: translateX(-50%) scale(0.92);
+  }
+
+  .vfs-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .vfs-nav-visual {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .vfs-nav:active .vfs-nav-visual {
+    transform: scale(0.9);
+  }
+
+  .vfs-nav.vfs-hidden {
+    display: none;
+  }
+
+  .vfs-prev { left: -11px; }
+  .vfs-next { right: -11px; }
+
+  .cell.no-video {
+    background: #000 !important;
+  }
+
+  .video-add-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    color: var(--muted);
+    font-size: 46px;
+    font-weight: 300;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    z-index: 4;
+  }
+
+  .video-add-placeholder:active {
+    color: var(--accent);
+  }
+
+  .controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+    z-index: 6;
+  }
+
+  .badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .badge svg {
+    width: 16px;
+    height: 16px;
+    fill: #fff;
+  }
+
+  .add-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    border: 2px solid transparent;
+  }
+
+  .add-btn.has-answer {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #111;
+    font-size: 13px;
+  }
+
+  .add-btn.has-answer.showing {
+    background: rgba(110,231,183,0.25);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .answer-overlay {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .answer-overlay.visible {
+    display: flex;
+  }
+
+  .answer-overlay img,
+  .answer-overlay video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .answer-overlay .answer-text {
+    color: #111;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 500;
+    white-space: pre-wrap;
+    overflow-y: auto;
+    max-height: 100%;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+
+  .modal-backdrop.visible {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #18181c;
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 340px;
+    border: 1px solid #2a2a2f;
+  }
+
+  .modal-box h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .modal-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-choice-btn {
+    background: #232327;
+    color: var(--text);
+    border: none;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-choice-btn:active {
+    background: #2c2c32;
+  }
+
+  .modal-textarea {
+    width: 100%;
+    min-height: 110px;
+    border-radius: 10px;
+    border: 1px solid #2a2a2f;
+    background: #0f0f12;
+    color: var(--text);
+    padding: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .modal-save-btn {
+    background: var(--accent);
+    color: #07261c;
+  }
+
+  .modal-cancel-btn {
+    background: #232327;
+    color: var(--muted);
+  }
+
+  .pulse {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .pulse svg {
+    width: 46px;
+    height: 46px;
+    fill: rgba(255,255,255,0.9);
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+  }
+
+  .pulse.show {
+    animation: pulseAnim 0.55s ease-out;
+  }
+
+  @keyframes pulseAnim {
+    0% { opacity: 0; transform: scale(0.7); }
+    30% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.3); }
+  }
+
+  /* ── Indicador de pausa/play — canto inferior direito, só aparece
+     enquanto o vídeo está pausado (some ao retomar, recomeçar ou trocar de vídeo) ── */
+  .corner-indicator {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 6;
+  }
+
+  .corner-indicator.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .corner-indicator svg {
+    width: 15px;
+    height: 15px;
+    fill: #fff;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .empty svg {
+    width: 40px;
+    height: 40px;
+    fill: #3a3a40;
+    margin-bottom: 12px;
+  }
+
+  /* ── CELL WRAPPER com área de tags abaixo ── */
+  .cell-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* ── TAGS TOGGLE — ocultadas por padrão ── */
+  body.tags-hidden .cell-footer {
+    display: none !important;
+  }
+  body.tags-hidden .delete-btn {
+    display: none !important;
+  }
+  body.tags-hidden .download-btn {
+    display: none !important;
+  }
+  body.tags-hidden .delete-video-btn {
+    display: none !important;
+  }
+  #clearBtn.tags-active {
+    background: #4ade80;
+    color: #000;
+    border-color: #4ade80;
+  }
+
+  /* ── CUSTOS — sempre visíveis, nunca ocultados pelo 🍄 ── */
+  .cell-costs-always {
+    background: #111115;
+    border-radius: 0 0 14px 14px;
+    padding: 5px 8px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .cell-costs-always:empty {
+    display: none;
+  }
+  /* Quando o footer também está visível, custos ficam colados abaixo dele sem arredondamento duplo */
+  .cell-footer:not([style*="none"]) + .cell-costs-always,
+  body:not(.tags-hidden) .cell-footer + .cell-costs-always {
+    border-top: 1px solid #2a2a30;
+    border-radius: 0 0 14px 14px;
+    margin-top: 0;
+  }
+  body.tags-hidden .cell-footer + .cell-costs-always {
+    border-radius: 0 0 14px 14px;
+  }
+  /* Quando footer está visível e há custos abaixo, footer perde arredondamento inferior */
+  body:not(.tags-hidden) .cell-footer:has(+ .cell-costs-always:not(:empty)) {
+    border-radius: 0;
+  }
+
+  .cell-footer {
+    background: #111115;
+    border-radius: 0 0 14px 14px;
+    padding: 6px 8px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+
+  .cell-footer:empty {
+    display: none;
+  }
+
+  .cell-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+    width: 100%;
+  }
+
+  .cell-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  .cell-tag.green {
+    background: #111115;
+    color: #6b7280;
+    border: 1px solid #2a2a30;
+  }
+
+  /* Only the tag explicitly marked active gets green */
+  .cell-tag.green.active {
+    background: #14532d;
+    color: #4ade80;
+    border-color: #166534;
+  }
+
+  .cell-tag.red {
+    background: #1a0a0a;
+    color: #f87171;
+    border: 1px solid #3f1919;
+  }
+
+  .cell-tag.orange {
+    background: #431407;
+    color: #fb923c;
+    border: 1px solid #7c2d12;
+  }
+
+  .cell-cost-item {
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .cell-cost-item.cost-missing {
+    color: #f87171;
+  }
+
+  .cell-cost-item.cost-missing::before {
+    content: '💸';
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .cell-cost-item.cost-owned {
+    color: #4ade80;
+  }
+
+  .cell-cost-item.cost-owned::before {
+    content: '✅';
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Estado "impossível no momento" — sobrepõe owned/missing com um fundo vermelho forte */
+  .cell-cost-item.cost-impossible {
+    background: #ff1744 !important;
+    color: #fff !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+    padding: 3px 7px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+
+  .cell-cost-item.cost-impossible::before {
+    content: '⛔' !important;
+  }
+
+  .footer-divider {
+    height: 1px;
+    background: #2a2a30;
+    margin: 2px 0;
+  }
+
+  .cat-add-btn {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #232327;
+    border: 1.5px dashed #3a3a42;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  /* Área de toque ampliada (invisível) — o círculo visual continua do mesmo tamanho,
+     mas o alvo clicável fica bem maior, mais fácil de acertar no celular. */
+  .cat-add-btn::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: -12px;
+    right: -12px;
+    bottom: -12px;
+  }
+
+  .cat-add-btn:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* cell highlighted when filter matches */
+  .cell-wrapper.filter-match .cell {
+    outline: 2px solid #22c55e;
+    outline-offset: -2px;
+  }
+
+  .cell-wrapper.filter-match .cell-footer {
+    background: #0d1f14;
+  }
+
+  /* ── NEON CHECKLIST: destaque dos vídeos conforme itens marcados ──
+     Usa uma camada (::after) por cima de tudo, pra sempre contornar
+     a célula inteira mesmo quando o vídeo está com zoom/pinça aplicado. */
+  .cell-wrapper.checklist-complete .cell,
+  .cell-wrapper.checklist-incomplete .cell {
+    position: relative;
+  }
+
+  .cell-wrapper.checklist-complete .cell::after,
+  .cell-wrapper.checklist-incomplete .cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    border-radius: inherit;
+  }
+
+  .cell-wrapper.checklist-complete .cell::after {
+    outline: 3px solid #39ff14;
+    outline-offset: -3px;
+    box-shadow: 0 0 14px 2px rgba(57,255,20,0.7), inset 0 0 12px rgba(57,255,20,0.25);
+  }
+
+  .cell-wrapper.checklist-incomplete .cell::after {
+    outline: 3px solid #ff1744;
+    outline-offset: -3px;
+    box-shadow: 0 0 14px 2px rgba(255,23,68,0.7), inset 0 0 12px rgba(255,23,68,0.25);
+  }
+
+  /* ── BOTÃO ⬆️ "confirmar subida" ──
+     Aparece quando um vídeo recebe seu PRIMEIRO item de checklist (antes
+     não tinha nenhum). Em vez de já pular pro grupo do neon vermelho/verde
+     e sumir da vista do usuário, o vídeo fica parado onde está e só sobe
+     quando o usuário toca neste botão. */
+  .promote-btn {
+    display: none;
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(20,20,24,0.9);
+    border: 2px solid #ff1744;
+    color: #fff;
+    font-size: 18px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 30;
+    box-shadow: 0 0 12px rgba(255,23,68,0.8);
+    animation: promoteBtnPulse 1.1s ease-in-out infinite;
+  }
+
+  .promote-btn.visible {
+    display: flex;
+  }
+
+  @keyframes promoteBtnPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  /* ── FLOATING FILTER BUTTON ── */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 18px;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #1a1a1f;
+    border: 2px solid #2e2e36;
+    color: var(--text);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 200;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    user-select: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .fab.active {
+    background: #14532d;
+    border-color: #22c55e;
+  }
+
+  .fab-label {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .fab.active .fab-label {
+    color: #4ade80;
+  }
+
+  /* ── FAB SECUNDÁRIO (checklist de itens) — ao lado do FAB de filtro ── */
+  .fab-checklist {
+    right: 84px;
+  }
+
+  .fab-checklist.active {
+    background: #14532d;
+    border-color: #22c55e;
+  }
+
+  .fab-checklist.active .fab-label {
+    color: #4ade80;
+  }
+
+  /* ── FILTER PANEL ── */
+  .filter-panel {
+    position: fixed;
+    bottom: 90px;
+    right: 18px;
+    background: #18181c;
+    border: 1px solid #2a2a30;
+    border-radius: 16px;
+    padding: 14px;
+    z-index: 199;
+    min-width: 160px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    transform-origin: bottom right;
+    animation: panelIn 0.18s ease-out;
+  }
+
+  .filter-panel.visible {
+    display: flex;
+  }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .filter-panel-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .filter-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    background: #232327;
+    color: var(--text);
+  }
+
+  .filter-btn.green-cat {
+    color: #4ade80;
+    border-color: #14532d;
+    background: #0d1f14;
+  }
+
+  .filter-btn.green-cat.selected {
+    background: #14532d;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px #22c55e33;
+  }
+
+  .filter-btn.orange-cat {
+    color: #fb923c;
+    border-color: #431407;
+    background: #1c0d04;
+  }
+
+  .filter-btn.none-cat {
+    color: var(--muted);
+  }
+
+  /* ── SEÇÕES DE FILTRO ── */
+  .section-header {
+    padding: 10px 10px 4px;
+  }
+
+  .section-label {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 10px;
+  }
+
+  .match-label {
+    background: #0d1f14;
+    color: #4ade80;
+    border: 1px solid #14532d;
+  }
+
+  .others-label {
+    background: #1a1a1f;
+    color: var(--muted);
+    border: 1px solid #2a2a30;
+  }
+
+  .section-divider {
+    height: 6px;
+    background: #ffffff;
+    margin: 16px 0;
+    border-radius: 3px;
+  }
+
+  /* ── CATEGORY PANEL (per-video) ── */
+  .cat-panel-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 300;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .cat-panel-backdrop.visible {
+    display: flex;
+  }
+
+  /* #catPanelBackdrop precisa de layout em coluna (mídia em cima,
+     ocupando só o espaço que sobra, caixa embaixo do tamanho dela) —
+     as outras duas folhas que reaproveitam .cat-panel-backdrop
+     (checklist e itens do vídeo) continuam com o comportamento padrão
+     acima (flex-end), sem essa área de mídia.
+     justify-content: flex-end empurra mídia+caixa pro fundo da tela,
+     sobrando um vão preto (o próprio fundo do backdrop) no topo — como
+     esse vão não tem nenhum elemento filho, um clique nele acerta o
+     próprio #catPanelBackdrop e fecha o painel pelo listener de clique
+     fora que já existe. */
+  #catPanelBackdrop {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+
+  /* Área da mídia — um pouco menor que "todo o espaço restante", de
+     propósito, pra sobrar aquele vão preto clicável acima dela. */
+  .cat-panel-media-area {
+    position: relative;
+    flex: 0 0 auto;
+    height: 50vh;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  /* Vídeo/foto do próprio card, mostrado quase em tela cheia atrás da
+     folha de categorias — ocupa a área acima da caixa (.cat-panel-media-area). */
+  .cat-panel-bg-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: none;
+  }
+
+  .cat-panel-bg-media.visible {
+    display: block;
+  }
+
+  .cat-panel-bg-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.55) 100%);
+  }
+
+  .cat-panel-box {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    background: #18181c;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 16px 28px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    border-top: 1px solid #2a2a30;
+  }
+
+  .cat-panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 14px;
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .cat-chip {
+    padding: 10px 6px;
+    border-radius: 10px;
+    border: 1.5px solid #2a2a30;
+    background: #111115;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+
+  .cat-chip.green-chip {
+    color: #4ade80;
+    border-color: #14532d;
+    background: #0d1f14;
+  }
+
+  .cat-chip.green-chip.selected {
+    background: #14532d;
+    border-color: #22c55e;
+    box-shadow: 0 0 0 2px #22c55e44;
+  }
+
+  .cat-chip.orange-chip {
+    color: #fb923c;
+    border-color: #431407;
+    background: #1c0d04;
+  }
+
+  .cat-chip.orange-chip.selected {
+    background: #431407;
+    border-color: #f97316;
+    box-shadow: 0 0 0 2px #f9731644;
+  }
+
+  .cost-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f87171;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .cost-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .cost-item-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cost-item-text {
+    flex: 1;
+    font-size: 13px;
+    color: #fca5a5;
+    background: #1a0a0a;
+    border: 1px solid #3f1919;
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+
+  .cost-delete-x {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #2a1a1a;
+    color: #f87171;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cost-add-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .cost-input {
+    flex: 1;
+    background: #111115;
+    border: 1px solid #2a2a30;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 13px;
+    padding: 9px 12px;
+    font-family: inherit;
+  }
+
+  .cost-input:focus {
+    outline: none;
+    border-color: #f87171;
+  }
+
+  .cost-input-btn {
+    background: #3f1919;
+    color: #f87171;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .cost-suggest-btn {
+    padding: 9px 12px;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .cost-suggest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+
+  .cost-suggest-item {
+    text-align: left;
+    background: #1a0a0a;
+    border: 1px solid #3f1919;
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .cost-suggest-item:active {
+    background: #2a1010;
+  }
+
+  .cost-suggest-empty {
+    color: #8a8a92;
+    font-size: 13px;
+    padding: 14px 0;
+    text-align: center;
+  }
+
+  .cat-panel-close {
+    width: 100%;
+    padding: 11px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: #07261c;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  /* ── CHECKLIST DE ITENS QUE VOCÊ TEM ── */
+  .checklist-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 48vh;
+    overflow-y: auto;
+    margin-bottom: 14px;
+  }
+
+  .checklist-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #111115;
+    border: 1px solid #2a2a30;
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checklist-item-row.checked {
+    border-color: #14532d;
+    background: #0d1f14;
+  }
+
+  .checklist-item-row.impossible-row {
+    border-color: #7f1d1d;
+    background: #260808;
+  }
+
+  .checklist-checkbox {
+    width: 19px;
+    height: 19px;
+    accent-color: #22c55e;
+    flex-shrink: 0;
+  }
+
+  /* Caixinha com X vermelho — marca o item como "impossível no momento" */
+  .impossible-toggle {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 2px solid #7f1d1d;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #7f1d1d;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+  }
+
+  .impossible-toggle::before {
+    content: '✕';
+  }
+
+  .impossible-toggle:active {
+    transform: scale(0.92);
+  }
+
+  .impossible-toggle.active {
+    background: #ff1744;
+    border-color: #ff1744;
+    color: #fff;
+    box-shadow: 0 0 8px rgba(255, 23, 68, 0.5);
+  }
+
+  /* Lixeira — exclui a linha/item do vídeo atual */
+  .item-delete-btn {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    cursor: pointer;
+    user-select: none;
+    opacity: 0.7;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .item-delete-btn:active {
+    transform: scale(0.9);
+    opacity: 1;
+  }
+
+  .checklist-item-text {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.35;
+  }
+
+  .checklist-star {
+    font-size: 19px;
+    line-height: 1;
+    color: #3a3a42;
+    flex-shrink: 0;
+    padding: 4px;
+    margin: -4px;
+    user-select: none;
+    transition: color 0.15s, transform 0.1s;
+  }
+
+  .checklist-star:active {
+    transform: scale(1.15);
+  }
+
+  .checklist-star.favorited {
+    color: #facc15;
+    text-shadow: 0 0 8px rgba(250, 204, 21, 0.6);
+  }
+
+  .checklist-empty {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    padding: 24px 10px;
+    line-height: 1.6;
+  }
+
+  /* ── POPUP DE ITENS DO VÍDEO (ao clicar no texto do custo/dependência) ── */
+  /* Reaproveita as classes .checklist-items / .checklist-item-row já definidas acima. */
+
+  /* Sort indicator badge */
+  .sort-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #4ade80;
+    background: #0d1f14;
+    border: 1px solid #14532d;
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ── TOAST DE FEEDBACK (export/import) ── */
+  #appToast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%) translateY(20px);
+    background: #1c1c22;
+    color: var(--text);
+    border: 1px solid #2c2c33;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 88vw;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  #appToast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  #appToast.success { border-color: #14532d; }
+  #appToast.success .toast-title { color: var(--accent); }
+  #appToast.error { border-color: #7f1d1d; }
+  #appToast.error .toast-title { color: #f87171; }
+  #appToast .toast-title {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .clear-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="upload-row">
+    <label class="upload-btn" for="fileInput">+ Adicionar mídia</label>
+    <button class="clear-btn" id="clearBtn">🍄</button>
+  </div>
+  <div class="upload-row" style="margin-top: 8px;">
+    <button class="clear-btn" id="exportBtn" style="flex:1;">⬆ Exportar</button>
+    <button class="clear-btn" id="importBtn" style="flex:1;">⬇ Importar</button>
+  </div>
+  <input type="file" id="fileInput" accept="video/*,image/*,application/octet-stream" multiple>
+  <input type="file" id="importInput" accept=".json" style="display:none;">
+</header>
+
+<div id="appToast"><span class="toast-title"></span><span class="toast-body"></span></div>
+
+<div id="mainContainer">
+  <!-- Seção dos que BATEM com o filtro (só visível quando filtro ativo) -->
+  <div class="section-header" id="sectionMatchHeader" style="display:none;">
+    <span class="section-label match-label" id="sectionMatchLabel">✓ Com filtro</span>
+  </div>
+  <div class="grid" id="gridMatch" style="display:none;"></div>
+
+  <!-- Divider entre seções (só visível quando filtro ativo e há ambos) -->
+  <div class="section-divider" id="sectionDivider" style="display:none;"></div>
+
+  <!-- Grid principal (todos os cards quando sem filtro; os que NÃO batem quando com filtro) -->
+  <div class="section-header" id="sectionOthersHeader" style="display:none;">
+    <span class="section-label others-label" id="sectionOthersLabel"></span>
+  </div>
+  <div class="grid" id="grid">
+    <div class="empty" id="emptyState">
+      <svg viewBox="0 0 24 24"><path d="M18 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2zm-7 12V8l6 4-6 4z"/></svg>
+      <div>Nenhuma mídia ainda.<br>Toque em "Adicionar mídia" para começar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating filter button -->
+<div class="fab" id="fab" title="Filtrar por categoria">
+  🏷️
+  <span class="fab-label" id="fabLabel">FILTRO</span>
+</div>
+
+<!-- Floating checklist button -->
+<div class="fab fab-checklist" id="fabChecklist" title="Itens que eu tenho">
+  ✅
+  <span class="fab-label">ITENS</span>
+</div>
+
+<!-- Filter panel -->
+<div class="filter-panel" id="filterPanel">
+  <div class="filter-panel-title">Filtrar por ambiente</div>
+  <button class="filter-btn green-cat" data-filter="CASA" id="filterCasa">🏠 CASA</button>
+  <button class="filter-btn green-cat" data-filter="RUA" id="filterRua">🚶 RUA</button>
+  <button class="filter-btn green-cat" data-filter="IMPROVISO" id="filterImproviso">⚡ IMPROVISO</button>
+  <button class="filter-btn none-cat" data-filter="" id="filterNone">✕ Sem filtro</button>
+</div>
+
+<!-- Category panel (per video) -->
+<div class="cat-panel-backdrop" id="catPanelBackdrop">
+  <div class="cat-panel-media-area">
+    <video class="cat-panel-bg-media" id="catPanelBgVideo" playsinline webkit-playsinline loop></video>
+    <img class="cat-panel-bg-media" id="catPanelBgImg" alt="">
+    <div class="cat-panel-bg-dim"></div>
+  </div>
+  <div class="cat-panel-box">
+    <div class="cat-panel-title">Categorias do vídeo</div>
+    <div class="cat-grid" id="catChips">
+      <div class="cat-chip green-chip" data-cat="CASA">🏠 CASA</div>
+      <div class="cat-chip green-chip" data-cat="RUA">🚶 RUA</div>
+      <div class="cat-chip green-chip" data-cat="IMPROVISO">⚡ IMPROVISO</div>
+    </div>
+
+    <div class="cost-section-title">💸 Custos / Dependências</div>
+    <div class="cost-list" id="costList"></div>
+    <div class="cost-add-row">
+      <input class="cost-input" id="costInput" placeholder="Ex: tênis específico, colchonete...">
+      <button class="cost-input-btn" id="costAddBtn">+ Add</button>
+      <button class="cost-input-btn cost-suggest-btn" id="costSuggestBtn" title="Escolher item já usado em outro vídeo">⋯</button>
+    </div>
+
+    <button class="cat-panel-close" id="catPanelClose">Pronto ✓</button>
+  </div>
+</div>
+
+<!-- Checklist panel (itens que você tem) -->
+<div class="cat-panel-backdrop" id="checklistBackdrop">
+  <div class="cat-panel-box">
+    <div class="cat-panel-title">✅ Itens que eu tenho</div>
+    <div class="checklist-items" id="checklistItems"></div>
+    <div class="checklist-empty" id="checklistEmpty" style="display:none;">Nenhum item adicionado ainda.<br>Adicione custos/dependências nos vídeos (💸) primeiro.</div>
+    <button class="cat-panel-close" id="checklistClose">Pronto ✓</button>
+  </div>
+</div>
+
+<!-- Popup de item individual (ao clicar no texto do custo/dependência de um vídeo) -->
+<div class="cat-panel-backdrop" id="itemPopupBackdrop">
+  <div class="cat-panel-box">
+    <div class="cat-panel-title">Itens deste vídeo</div>
+    <div class="checklist-items" id="itemPopupList"></div>
+    <button class="cat-panel-close" id="itemPopupClose">Pronto ✓</button>
+  </div>
+</div>
+
+<!-- Popup de sugestões: itens já usados em outros vídeos, pra colar no campo de custo com 1 clique -->
+<div class="cat-panel-backdrop" id="costSuggestBackdrop">
+  <div class="cat-panel-box">
+    <div class="cat-panel-title">Itens já usados</div>
+    <div class="cost-suggest-list" id="costSuggestList"></div>
+    <div class="cost-suggest-empty" id="costSuggestEmpty" style="display:none;">Nenhum item cadastrado ainda.</div>
+    <button class="cat-panel-close" id="costSuggestClose">Fechar</button>
+  </div>
+</div>
+
+<!-- Popup de vídeo em tela cheia (botão de fullscreen no canto do vídeo) -->
+<div class="video-fullscreen-backdrop" id="videoFullscreenBackdrop">
+  <button class="vfs-close" id="vfsClose">✕</button>
+  <div class="vfs-checklist" id="vfsChecklist"></div>
+  <button class="vfs-nav vfs-prev" id="vfsPrev" title="Vídeo anterior"><span class="vfs-nav-visual">◀️</span></button>
+  <video class="vfs-video" id="vfsVideo" playsinline webkit-playsinline loop></video>
+  <button class="vfs-nav vfs-next" id="vfsNext" title="Próximo vídeo"><span class="vfs-nav-visual">▶️</span></button>
+  <button class="vfs-restart" id="vfsRestart" title="Reiniciar vídeo">🔃</button>
+</div>
+
+<!-- Gate obrigatório: bloqueia o carregamento dos vídeos até importar um backup -->
+<div class="backup-gate-backdrop" id="backupGateBackdrop">
+  <div class="backup-gate-box">
+    <div class="backup-gate-icon">🔒</div>
+    <h2>Importe o backup antes de continuar</h2>
+    <p>Pra evitar carregar tudo e ter que reimportar depois, os vídeos só começam a carregar depois que você importar o backup de textos/checklist.</p>
+    <button class="backup-gate-import-btn" id="backupGateImportBtn">⬇ Importar backup</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-box" id="modalBox">
+    <h2>Adicionar resposta</h2>
+    <div class="modal-choices" id="modalChoices">
+      <button class="modal-choice-btn" id="choosePhoto">🖼️ Foto</button>
+      <button class="modal-choice-btn" id="chooseVideo">🎬 Vídeo</button>
+      <button class="modal-choice-btn" id="chooseText">📝 Texto</button>
+    </div>
+    <div id="textStep" style="display:none;">
+      <textarea class="modal-textarea" id="textAnswerInput" placeholder="Digite a resposta..."></textarea>
+      <div class="modal-actions">
+        <button class="modal-cancel-btn" id="textCancelBtn">Cancelar</button>
+        <button class="modal-save-btn" id="textSaveBtn">Salvar</button>
+      </div>
+    </div>
+    <div class="modal-actions" id="modalCancelRow">
+      <button class="modal-cancel-btn" id="modalCancelBtn" style="flex:1;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="answerPhotoInput" accept="image/*" style="display:none;">
+<input type="file" id="answerVideoInput" accept="video/*" style="display:none;">
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const grid = document.getElementById('grid');
+  const emptyState = document.getElementById('emptyState');
+  const clearBtn = document.getElementById('clearBtn');
+
+  const ICON_SOUND_ON = `<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 00-2.5-4.03v8.06A4.5 4.5 0 0016.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>`;
+  const ICON_SOUND_OFF = `<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.8L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>`;
+  const ICON_PLAY = `<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+  const ICON_PAUSE = `<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`;
+  const ICON_TRASH = `<svg viewBox="0 0 24 24"><path d="M6 7h12v13a1 1 0 01-1 1H7a1 1 0 01-1-1V7zm3-3h6l1 2h4v2H3V6h4l1-2z"/></svg>`;
+  const ICON_DOWNLOAD = `<svg viewBox="0 0 24 24"><path d="M12 3a1 1 0 011 1v9.59l2.3-2.3a1 1 0 111.4 1.42l-4 4a1 1 0 01-1.4 0l-4-4a1 1 0 111.4-1.42l2.3 2.3V4a1 1 0 011-1zM5 19h14a1 1 0 010 2H5a1 1 0 010-2z"/></svg>`;
+  const ICON_FULLSCREEN = `<svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4V4zm14 0v6h-2V6h-4V4h6zM4 14v6h6v-2H6v-4H4zm14 4h-4v2h6v-6h-2v4z"/></svg>`;
+  const ICON_VIDEO_OFF = `<svg viewBox="0 0 24 24"><path d="M21 7.5a1 1 0 00-1.53-.85L16 8.62V7a1 1 0 00-1-1H9.83l2 2H15v3.17l4 4V8.38l-2 1.2V9.4l2.65-1.59A1 1 0 0021 7.5zM3.7 2.29L2.29 3.7 4.7 6.12A1 1 0 004 7v10a1 1 0 001 1h11.17l1.12 1.12 1.41-1.41L3.7 2.29zM6 8.83L13.17 16H6V8.83z"/></svg>`;
+
+  // ═══════════════════════════════════════════════════════
+  // INDEXEDDB — guarda os arquivos (ArrayBuffer), não links temporários
+  // ═══════════════════════════════════════════════════════
+  const DB_NAME  = 'galeriaApp';
+  const DB_FRONT = 'frontFiles';   // arquivo principal (foto/vídeo da grade)
+  const DB_BACK  = 'backFiles';    // arquivo da resposta (foto/vídeo)
+  const DB_THUMB = 'thumbFiles';   // miniatura estática (poster) de cada vídeo — sempre disponível, mesmo sem decoder
+  let _db = null;
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      if (_db) return resolve(_db);
+      const req = indexedDB.open(DB_NAME, 2);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(DB_FRONT)) db.createObjectStore(DB_FRONT);
+        if (!db.objectStoreNames.contains(DB_BACK))  db.createObjectStore(DB_BACK);
+        if (!db.objectStoreNames.contains(DB_THUMB)) db.createObjectStore(DB_THUMB);
+      };
+      req.onsuccess = e => { _db = e.target.result; resolve(_db); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(store, key, value) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(value, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+
+  async function dbGet(store, key) {
+    const db = await openDB();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).get(key);
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+
+  async function dbDelete(store, key) {
+    const db = await openDB();
+    return new Promise((res) => {
+      const tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(key);
+      tx.oncomplete = () => res();
+    });
+  }
+
+  async function dbClearAll() {
+    const db = await openDB();
+    return new Promise((res) => {
+      const tx = db.transaction([DB_FRONT, DB_BACK, DB_THUMB], 'readwrite');
+      tx.objectStore(DB_FRONT).clear();
+      tx.objectStore(DB_BACK).clear();
+      tx.objectStore(DB_THUMB).clear();
+      tx.oncomplete = () => res();
+    });
+  }
+
+  // Salva arquivo como ArrayBuffer (rápido, sem base64)
+  async function saveFileToDB(store, id, file) {
+    const buf = await file.arrayBuffer();
+    await dbPut(store, id, { buffer: buf, type: file.type });
+  }
+
+  async function getBlobFromDB(store, id) {
+    const data = await dbGet(store, id);
+    if (!data) return null;
+    return new Blob([data.buffer], { type: data.type });
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // MINIATURA (POSTER) — gerada UMA vez a partir do próprio vídeo e
+  // guardada no IndexedDB. É isso que garante que a célula NUNCA fique
+  // branca: o <video> recebe esse poster já na criação, antes de
+  // qualquer tentativa de tocar/carregar de verdade. Diferente de
+  // depender do evento 'loadeddata' (que pode não disparar de forma
+  // confiável em toda situação), aqui a imagem já existe pronta.
+  // ═══════════════════════════════════════════════════════
+  async function generateVideoThumbnail(blob) {
+    return new Promise((resolve) => {
+      try {
+        const tempUrl = URL.createObjectURL(blob);
+        const tempVideo = document.createElement('video');
+        tempVideo.muted = true;
+        tempVideo.playsInline = true;
+        tempVideo.setAttribute('webkit-playsinline', 'true');
+        tempVideo.preload = 'auto';
+        // Escondido mas DENTRO do documento de verdade — em alguns
+        // navegadores/WebViews, um <video> que nunca é anexado ao DOM
+        // simplesmente não carrega metadados (fica esperando pra sempre).
+        // Isso fazia a geração de miniatura falhar 100% das vezes antes.
+        tempVideo.style.position = 'fixed';
+        tempVideo.style.left = '-9999px';
+        tempVideo.style.top = '0';
+        tempVideo.style.width = '2px';
+        tempVideo.style.height = '2px';
+        tempVideo.style.opacity = '0';
+        tempVideo.style.pointerEvents = 'none';
+        document.body.appendChild(tempVideo);
+        tempVideo.src = tempUrl;
+
+        let settled = false;
+        let capturedOnce = false;
+        const finish = (result) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          URL.revokeObjectURL(tempUrl);
+          tempVideo.removeAttribute('src');
+          tempVideo.load();
+          tempVideo.remove();
+          resolve(result);
+        };
+
+        const captureFrame = () => {
+          if (capturedOnce) return; // evita capturar 2x (loadeddata + seeked podem disparar os dois)
+          if (!tempVideo.videoWidth) return; // ainda não tem dimensão real, espera o próximo evento
+          capturedOnce = true;
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = tempVideo.videoWidth;
+            canvas.height = tempVideo.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+            finish(canvas.toDataURL('image/jpeg', 0.6));
+          } catch (e) {
+            finish(null);
+          }
+        };
+
+        // Segurança: se nada disparar a tempo, desiste (não trava o app)
+        const timeout = setTimeout(() => finish(null), 8000);
+
+        tempVideo.addEventListener('loadedmetadata', () => {
+          try {
+            tempVideo.currentTime = Math.min(0.1, (tempVideo.duration || 0.2) / 2);
+          } catch (e) { /* alguns navegadores lançam antes de seekable — ignora */ }
+        });
+
+        // Duas chances de capturar: 'seeked' (frame exato pedido) ou,
+        // se o navegador nunca disparar 'seeked' de verdade, 'loadeddata'
+        // como plano B (frame do início, melhor que nada).
+        tempVideo.addEventListener('seeked', captureFrame);
+        tempVideo.addEventListener('loadeddata', () => setTimeout(captureFrame, 150));
+
+        tempVideo.addEventListener('error', () => finish(null));
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function saveThumbToDB(id, dataUrl) {
+    if (!dataUrl) return;
+    await dbPut(DB_THUMB, id, dataUrl);
+  }
+
+  async function getThumbFromDB(id) {
+    try {
+      const val = await dbGet(DB_THUMB, id);
+      return val || null;
+    } catch (e) { return null; }
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // METADADOS — localStorage (leve, instantâneo)
+  // ═══════════════════════════════════════════════════════
+  const META_KEY = 'galeria_meta';
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem(META_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveMeta(items) {
+    localStorage.setItem(META_KEY, JSON.stringify(items));
+  }
+
+  function getMetaItem(id) {
+    return loadMeta().find(it => it.id === id);
+  }
+
+  function updateMetaItem(id, patch) {
+    const items = loadMeta();
+    const idx = items.findIndex(it => it.id === id);
+    if (idx >= 0) {
+      items[idx] = { ...items[idx], ...patch };
+      saveMeta(items);
+    }
+  }
+
+  function addMetaItem(item) {
+    const items = loadMeta();
+    items.push(item);
+    saveMeta(items);
+  }
+
+  function removeMetaItem(id) {
+    saveMeta(loadMeta().filter(it => it.id !== id));
+  }
+
+  function genId() {
+    return 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  async function deleteMediaItem(id, cell, video) {
+    if (!confirm('Excluir esta mídia e a resposta dela?')) return;
+
+    await dbDelete(DB_FRONT, id);
+    await dbDelete(DB_BACK, id);
+    await dbDelete(DB_THUMB, id);
+    removeMetaItem(id);
+
+    if (video) {
+      const idx = allFrontVideos.indexOf(video);
+      if (idx >= 0) allFrontVideos.splice(idx, 1);
+      visibleFrontVideos.delete(video);
+      videoObserver.unobserve(video);
+      deactivateVideo(video);
+    }
+
+    const wrapper = cell.closest('.cell-wrapper') || cell;
+    wrapper.remove();
+    itemCount--;
+    if (itemCount <= 0) {
+      itemCount = 0;
+      emptyState.style.display = '';
+    }
+  }
+
+  // Cria o "+" preto que permite subir um novo vídeo pra substituir o que foi removido.
+  // Usado tanto ao remover um vídeo quanto ao restaurar (reload) um item marcado como frontMissing.
+  function attachVideoPlaceholder(cell, id) {
+    cell.classList.add('no-video');
+
+    const placeholder = document.createElement('div');
+    placeholder.className = 'video-add-placeholder';
+    placeholder.textContent = '+';
+
+    const replaceInput = document.createElement('input');
+    replaceInput.type = 'file';
+    replaceInput.accept = 'video/*';
+    replaceInput.style.display = 'none';
+
+    placeholder.addEventListener('click', (e) => {
+      e.stopPropagation();
+      replaceInput.click();
+    });
+
+    replaceInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('video/')) { replaceInput.value = ''; return; }
+
+      await saveFileToDB(DB_FRONT, id, file);
+      updateMetaItem(id, { frontMissing: false });
+
+      const wrapperEl = cell.closest('.cell-wrapper');
+      const meta = getMetaItem(id) || { id, kind: 'video' };
+      if (wrapperEl) wrapperEl.remove();
+
+      const blob = await getBlobFromDB(DB_FRONT, id);
+      const thumbDataUrl = await generateVideoThumbnail(blob);
+      if (thumbDataUrl) await saveThumbToDB(id, thumbDataUrl);
+      await buildCell(meta, blob, thumbDataUrl);
+      applyFilterAndSort();
+    });
+
+    cell.appendChild(placeholder);
+    cell.appendChild(replaceInput);
+  }
+
+  // Remove só o arquivo de vídeo (mantém categorias, custos e resposta salva).
+  // O quadro fica preto com um "+" no lugar, permitindo subir um novo vídeo depois.
+  async function removeVideoOnly(id, cell, video) {
+    if (!confirm('Remover o vídeo deste quadro? As tags, custos e a resposta salva serão mantidos.')) return;
+
+    await dbDelete(DB_FRONT, id);
+    await dbDelete(DB_THUMB, id);
+    updateMetaItem(id, { frontMissing: true });
+
+    if (video) {
+      const idx = allFrontVideos.indexOf(video);
+      if (idx >= 0) allFrontVideos.splice(idx, 1);
+      visibleFrontVideos.delete(video);
+      videoObserver.unobserve(video);
+      deactivateVideo(video);
+      video.pause();
+      video.remove();
+    }
+
+    cell.querySelectorAll('.download-btn, .delete-video-btn, .fullscreen-btn').forEach(el => el.remove());
+    attachVideoPlaceholder(cell, id);
+  }
+
+  // Rastreia blob URLs ativos pra poder revogar e evitar travamentos/memória
+  // Cada entrada é { url, el } onde el pode ser <video> ou <img>
+  let activeBlobUrls = [];
+  function trackBlob(url, el) { activeBlobUrls.push({ url, el }); }
+  function revokeAllBlobs() {
+    activeBlobUrls.forEach(({ url, el }) => {
+      if (el && el.tagName === 'VIDEO') {
+        el.pause();
+        el.removeAttribute('src');
+        el.load(); // CRÍTICO: libera decoder de hardware no Android
+      } else if (el) {
+        el.removeAttribute('src');
+      }
+      URL.revokeObjectURL(url);
+    });
+    activeBlobUrls = [];
+  }
+
+  // ---- Modal de resposta (estilo Anki) ----
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalChoices = document.getElementById('modalChoices');
+  const textStep = document.getElementById('textStep');
+  const modalCancelRow = document.getElementById('modalCancelRow');
+  const textAnswerInput = document.getElementById('textAnswerInput');
+  const answerPhotoInput = document.getElementById('answerPhotoInput');
+  const answerVideoInput = document.getElementById('answerVideoInput');
+
+  let currentTargetCell = null;
+
+  function openAnswerModal(cell) {
+    currentTargetCell = cell;
+    modalChoices.style.display = 'flex';
+    modalCancelRow.style.display = 'flex';
+    textStep.style.display = 'none';
+    textAnswerInput.value = '';
+    modalBackdrop.classList.add('visible');
+  }
+
+  function closeAnswerModal() {
+    modalBackdrop.classList.remove('visible');
+    currentTargetCell = null;
+  }
+
+  document.getElementById('modalCancelBtn').addEventListener('click', closeAnswerModal);
+  document.getElementById('textCancelBtn').addEventListener('click', closeAnswerModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeAnswerModal();
+  });
+
+  document.getElementById('choosePhoto').addEventListener('click', () => answerPhotoInput.click());
+  document.getElementById('chooseVideo').addEventListener('click', () => answerVideoInput.click());
+  document.getElementById('chooseText').addEventListener('click', () => {
+    modalChoices.style.display = 'none';
+    modalCancelRow.style.display = 'none';
+    textStep.style.display = 'block';
+  });
+
+  answerPhotoInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file && currentTargetCell) await setAnswer(currentTargetCell, 'image', file);
+    answerPhotoInput.value = '';
+    closeAnswerModal();
+  });
+
+  answerVideoInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (file && currentTargetCell) await setAnswer(currentTargetCell, 'video', file);
+    answerVideoInput.value = '';
+    closeAnswerModal();
+  });
+
+  document.getElementById('textSaveBtn').addEventListener('click', async () => {
+    const text = textAnswerInput.value.trim();
+    if (text && currentTargetCell) await setAnswer(currentTargetCell, 'text', text);
+    closeAnswerModal();
+  });
+
+  // type: 'image' | 'video' | 'text'
+  // payload: File (image/video) ou string (text)
+  async function setAnswer(cell, type, payload) {
+    const id = cell.dataset.id;
+
+    if (type === 'text') {
+      updateMetaItem(id, { answerType: 'text', answerText: payload });
+    } else {
+      await saveFileToDB(DB_BACK, id, payload);
+      updateMetaItem(id, { answerType: type, answerText: null });
+    }
+
+    await renderAnswerContent(cell, id);
+
+    const addBtn = cell.parentElement.querySelector('.add-btn');
+    addBtn.textContent = 'R';
+    addBtn.classList.add('has-answer');
+  }
+
+  async function renderAnswerContent(cell, id) {
+    const overlay = cell.querySelector('.answer-overlay');
+    overlay.innerHTML = '';
+    const meta = getMetaItem(id);
+    if (!meta || !meta.answerType) return;
+
+    if (meta.answerType === 'text') {
+      const p = document.createElement('div');
+      p.className = 'answer-text';
+      p.textContent = meta.answerText;
+      overlay.appendChild(p);
+      return;
+    }
+
+    const blob = await getBlobFromDB(DB_BACK, id);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+
+    if (meta.answerType === 'image') {
+      const img = document.createElement('img');
+      img.src = url;
+      trackBlob(url, img);
+      overlay.appendChild(img);
+    } else if (meta.answerType === 'video') {
+      const vid = document.createElement('video');
+      vid.src = url;
+      trackBlob(url, vid);
+      vid.playsInline = true;
+      vid.setAttribute('webkit-playsinline', 'true');
+      vid.style.cursor = 'pointer';
+      vid.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (vid.paused) vid.play().catch(() => {});
+        else vid.pause();
+      });
+      overlay.appendChild(vid);
+    }
+  }
+
+  function toggleAnswer(cell) {
+    const overlay = cell.querySelector('.answer-overlay');
+    const addBtn = cell.parentElement.querySelector('.add-btn');
+    const frontVideo = cell.querySelector('video:not(.answer-overlay video)');
+    const willShow = !overlay.classList.contains('visible');
+
+    // fecha qualquer outra resposta aberta antes de abrir esta — nunca duas ao mesmo tempo
+    if (willShow) {
+      document.querySelectorAll('.answer-overlay.visible').forEach(otherOverlay => {
+        if (otherOverlay === overlay) return;
+        otherOverlay.classList.remove('visible');
+        const otherAnsVideo = otherOverlay.querySelector('video');
+        if (otherAnsVideo) otherAnsVideo.pause();
+
+        const otherCell = otherOverlay.closest('.cell');
+        if (otherCell) {
+          const otherAddBtn = otherCell.parentElement.querySelector('.add-btn');
+          if (otherAddBtn) otherAddBtn.classList.remove('showing');
+          const otherFrontVideo = otherCell.querySelector('video:not(.answer-overlay video)');
+          if (otherFrontVideo && canPlay(otherFrontVideo) && otherFrontVideo.paused) otherFrontVideo.play().catch(() => {});
+        }
+      });
+    }
+
+    overlay.classList.toggle('visible', willShow);
+    addBtn.classList.toggle('showing', willShow);
+
+    if (willShow) {
+      if (frontVideo) frontVideo.pause();
+      const ansVideo = overlay.querySelector('video');
+      if (ansVideo) { ansVideo.currentTime = 0; ansVideo.play().catch(() => {}); }
+    } else {
+      const ansVideo = overlay.querySelector('video');
+      if (ansVideo) ansVideo.pause();
+      if (frontVideo) activateVideo(frontVideo);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // UPLOAD / RENDER
+  // ═══════════════════════════════════════════════════════
+  let itemCount = 0;
+
+  // true enquanto o init() ainda está construindo as células na tela
+  // (usado pra avisar o usuário que pode importar mesmo com o carregamento
+  // em andamento, e pra decidir quando vale a pena reaplicar destaques).
+  let isInitialLoading = false;
+
+  // true enquanto o usuário está adicionando vários vídeos de uma vez
+  // (upload em massa, ex: Chrome zerado e ele seleciona os 270 vídeos).
+  // Esse é um fluxo DIFERENTE do init(): aqui cada vídeo é um item
+  // NOVO, sem meta ainda salvo, então um backup importado no meio do
+  // upload não tem com quem casar até o item ser criado — ver
+  // pendingLightBackup logo abaixo.
+  let isBulkUploading = false;
+
+  // Backup "leve" (textos/categorias/checklist) importado enquanto vídeos
+  // ainda estavam sendo adicionados do zero. Cada vídeo novo criado por
+  // addMediaCell() consulta este mapa (casando pelo nome do arquivo) e,
+  // se achar, já aplica o texto/categoria na hora da criação — assim o
+  // usuário pode importar o backup logo no começo do upload em massa e
+  // ele vai "pegando carona" em cada vídeo novo conforme é adicionado,
+  // sem precisar esperar todos os 270 terminarem pra só então importar.
+  let pendingLightBackup = null; // { byName: Map<string, bItem> }
+
+  // Mantém referência de todos os vídeos da grade pra garantir que só um toque com som por vez
+  const allFrontVideos = [];
+
+  // ═══════════════════════════════════════════════════════
+  // LAZY LOAD + LAZY PLAYBACK (com limite de decoders simultâneos)
+  // Conforme você rola a tela: os vídeos que saem BEM da tela têm o
+  // src REMOVIDO (libera memória + decoder de hardware do Android),
+  // e os que entram na tela têm o src RECRIADO na hora, a partir do
+  // Blob original (guardado em memória, isso é barato).
+  //
+  // Além disso, o Android só aguenta um número LIMITADO de vídeos
+  // decodificando ao mesmo tempo (varia por aparelho). Quando vários
+  // quadros ficam visíveis quase juntos, todos tentavam carregar ao
+  // mesmo tempo e alguns "perdiam a vaga" e ficavam brancos. Por isso
+  // existe uma fila com limite fixo (MAX_CONCURRENT_VIDEOS) e descarte
+  // sempre em ORDEM de ativação (o mais antigo primeiro) — isso evita
+  // o efeito "aleatório": quem entra primeiro sai primeiro, sempre.
+  // (Descarte por distância foi tentado, mas quando muitos vídeos
+  // entram na tela juntos — margem grande — o carregamento/descarte
+  // em massa vira uma corrida real contra o decoder do aparelho e
+  // volta o efeito aleatório. Ordem simples é mais previsível.)
+  // ═══════════════════════════════════════════════════════
+  const MAX_CONCURRENT_VIDEOS = 6; // ajuste aqui: se ficar branco (limite de decoder do aparelho), diminua; se quiser mais tocando ao mesmo tempo, aumente
+
+  const visibleFrontVideos = new Set();  // vídeos atualmente na tela (ou perto), carregados ou não
+  const videoBlobMap = new WeakMap();    // <video> -> Blob original
+  const videoUrlMap = new WeakMap();     // <video> -> blob URL atualmente ativo (se carregado)
+  const activeVideoQueue = [];           // vídeos carregados agora, em ordem de ativação (mais antigo primeiro)
+
+  function canPlay(video) {
+    return activeVideoQueue.includes(video);
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // FILA DE PLAY COM VIGIA — no Android, disparar vários video.play()
+  // ao mesmo tempo sobrecarrega o decoder de hardware e alguns ficam
+  // "travados" num frame preto (o play() nem sempre falha com erro —
+  // às vezes só fica pendurado sem tocar nada). Por isso:
+  //   1) espaçamos as chamadas de play() em vez de disparar tudo junto
+  //   2) depois de cada play(), conferimos se o vídeo REALMENTE está
+  //      avançando; se não estiver, tentamos de novo sozinhos (sem
+  //      precisar que o usuário toque na tela pra "destravar")
+  // ─────────────────────────────────────────────────────────
+  const playQueue = [];
+  let playQueueTimer = null;
+
+  function schedulePlayQueueDrain() {
+    if (playQueueTimer) return;
+    playQueueTimer = setTimeout(() => {
+      playQueueTimer = null;
+      const video = playQueue.shift();
+      if (video) attemptPlay(video);
+      if (playQueue.length) schedulePlayQueueDrain();
+    }, 120);
+  }
+
+  function requestPlay(video) {
+    if (playQueue.includes(video)) return;
+    playQueue.push(video);
+    schedulePlayQueueDrain();
+  }
+
+  function attemptPlay(video, retryCount) {
+    retryCount = retryCount || 0;
+    video.play().catch(() => {});
+
+    const startTime = video.currentTime;
+    setTimeout(() => {
+      // Só insiste se o vídeo ainda deveria estar tocando agora (não foi
+      // descartado nem saiu da tela nesse meio tempo)
+      if (!activeVideoQueue.includes(video) || !visibleFrontVideos.has(video)) return;
+
+      const stuck = video.paused || video.currentTime <= startTime;
+      if (!stuck) return; // tudo certo, tocando normalmente
+
+      if (retryCount === 0) {
+        // 1ª tentativa: só manda tocar de novo (resolve a maioria dos casos)
+        attemptPlay(video, 1);
+      } else if (retryCount === 1) {
+        // 2ª tentativa: reset completo — descarrega e recarrega o src do
+        // zero, igual ao que acontece quando você rola a tela pra longe
+        // e volta (que é o que tava "consertando" na mão até agora)
+        unloadVideoSrc(video);
+        loadVideoSrc(video);
+        attemptPlay(video, 2);
+      }
+      // depois da 2ª tentativa, desiste de insistir sozinho pra não entrar
+      // em loop; um toque na tela ainda funciona como último recurso
+    }, 1200);
+  }
+
+  function loadVideoSrc(video) {
+    if (videoUrlMap.get(video)) return; // já carregado
+    const blob = videoBlobMap.get(video);
+    if (!blob) return;
+    const freshUrl = URL.createObjectURL(blob);
+    video.src = freshUrl;
+    videoUrlMap.set(video, freshUrl);
+
+    // Na primeira vez que este vídeo carrega, captura um frame estático
+    // (poster). Assim, quando ele for descarregado depois por falta de
+    // vaga no limite de decoders, em vez de ficar TOTALMENTE BRANCO ele
+    // mostra essa imagem parada — nunca fica vazio.
+    if (!video.dataset.posterReady) {
+      const captureFrame = () => {
+        if (video.dataset.posterReady) return;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = video.videoWidth || 320;
+          canvas.height = video.videoHeight || 320;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          video.poster = canvas.toDataURL('image/jpeg', 0.7);
+          video.dataset.posterReady = 'true';
+        } catch (e) {
+          // captura pode falhar em alguns navegadores/estados — sem problema,
+          // só não tem poster nessa sessão, tenta de novo na próxima ativação
+        }
+      };
+      video.addEventListener('loadeddata', captureFrame, { once: true });
+    }
+  }
+
+  function unloadVideoSrc(video) {
+    const activeUrl = videoUrlMap.get(video);
+    if (!activeUrl) return; // já descarregado
+    video.pause();
+    video.removeAttribute('src');
+    video.load(); // libera o decoder de hardware no Android
+    URL.revokeObjectURL(activeUrl);
+    videoUrlMap.delete(video);
+  }
+
+  // Ativa um vídeo (carrega + toca) respeitando o limite de decoders
+  // simultâneos. Se a fila estiver cheia, desativa PREFERENCIALMENTE um
+  // vídeo que já saiu da tela (não está mais em visibleFrontVideos).
+  // Só como último recurso — se todos na fila ainda estiverem visíveis —
+  // desativa o mais antigo. Isso evita o "branco" de um vídeo que você
+  // ainda está olhando ser descartado só porque outro espiou a borda.
+  function activateVideo(video) {
+    const idx = activeVideoQueue.indexOf(video);
+    if (idx >= 0) activeVideoQueue.splice(idx, 1); // reordena pro fim (mais recente)
+    activeVideoQueue.push(video);
+
+    loadVideoSrc(video);
+    requestPlay(video);
+
+    while (activeVideoQueue.length > MAX_CONCURRENT_VIDEOS) {
+      let victimIdx = activeVideoQueue.findIndex(v => v !== video && !visibleFrontVideos.has(v));
+      if (victimIdx === -1) {
+        // todos ainda visíveis — não tem como evitar, tira o mais antigo
+        victimIdx = activeVideoQueue.findIndex(v => v !== video);
+      }
+      if (victimIdx === -1) break; // segurança: só sobrou o vídeo atual
+      const victim = activeVideoQueue[victimIdx];
+      activeVideoQueue.splice(victimIdx, 1);
+      unloadVideoSrc(victim);
+    }
+  }
+
+  function deactivateVideo(video) {
+    const idx = activeVideoQueue.indexOf(video);
+    if (idx >= 0) activeVideoQueue.splice(idx, 1);
+    unloadVideoSrc(video);
+  }
+
+  // Exige uma fatia mínima visível (25%) antes de contar como "na tela".
+  // Isso evita que uma bordinha de 1px durante o scroll rápido já dispare
+  // ativação/descarte em cascata — reduz quantos vídeos tentam entrar na
+  // fila ao mesmo tempo, deixando o comportamento mais previsível.
+  const videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        visibleFrontVideos.add(video);
+        activateVideo(video);
+      } else {
+        visibleFrontVideos.delete(video);
+        deactivateVideo(video);
+      }
+    });
+  }, { root: null, rootMargin: '0px', threshold: 0.25 });
+
+
+
+  fileInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
+    emptyState.style.display = 'none';
+    isBulkUploading = files.length > 1;
+    for (const file of files) {
+      await addMediaCell(file);
+    }
+    isBulkUploading = false;
+    fileInput.value = '';
+  });
+
+  // 🍄 — alterna visibilidade das tags/footers. Começa oculto.
+  document.body.classList.add('tags-hidden');
+  clearBtn.addEventListener('click', () => {
+    const hidden = document.body.classList.toggle('tags-hidden');
+    clearBtn.classList.toggle('tags-active', !hidden);
+  });
+
+  // Cria uma nova mídia (a partir do upload) e persiste no IndexedDB + localStorage
+  async function addMediaCell(file) {
+    const isVideo = file.type.startsWith('video/');
+    const isImage = file.type.startsWith('image/');
+    if (!isVideo && !isImage) return;
+
+    const id = genId();
+    await saveFileToDB(DB_FRONT, id, file);
+    addMetaItem({
+      id,
+      kind: isVideo ? 'video' : 'image',
+      fileName: file.name || null,
+      answerType: null,
+      answerText: null,
+      categories: [],
+      costs: []
+    });
+
+    // Se tem um backup de textos/checklist importado e ainda "esperando"
+    // (ver pendingLightBackup), casa pelo nome do arquivo AGORA, na hora
+    // em que este vídeo é criado — assim ele já nasce com o texto certo,
+    // mesmo que o backup tenha sido importado antes deste vídeo em
+    // específico existir.
+    if (pendingLightBackup) {
+      const key = normalizeFileName(file.name);
+      const bItem = key ? pendingLightBackup.byName.get(key) : null;
+      if (bItem) {
+        const patch = { categories: bItem.categories || [], costs: bItem.costs || [] };
+        if (bItem.answerType === 'text') {
+          patch.answerType = 'text';
+          patch.answerText = bItem.answerText || '';
+        }
+        updateMetaItem(id, patch);
+      }
+    }
+
+    itemCount++;
+    const blob = await getBlobFromDB(DB_FRONT, id);
+
+    let thumbDataUrl = null;
+    if (isVideo) {
+      thumbDataUrl = await generateVideoThumbnail(blob);
+      if (thumbDataUrl) await saveThumbToDB(id, thumbDataUrl);
+    }
+
+    await buildCell({ id, kind: isVideo ? 'video' : 'image' }, blob, thumbDataUrl);
+    applyFilterAndSort();
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // PINCH-ZOOM POR VÍDEO/FOTO — só funciona com o 🍄 ativo
+  // O zoom fica salvo e fixo naquele vídeo/foto mesmo depois de desativar o 🍄
+  // ═══════════════════════════════════════════════════════
+  function touchDist(t1, t2) {
+    const dx = t2.clientX - t1.clientX;
+    const dy = t2.clientY - t1.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function touchMid(t1, t2) {
+    return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+  }
+
+  function clampZoomOffset(offset, scale, dimension) {
+    if (scale <= 1) return 0;
+    const max = (scale - 1) * dimension / 2;
+    return Math.max(-max, Math.min(max, offset));
+  }
+
+  function applyZoomStyle(mediaEl, zoom) {
+    const scale = (zoom && zoom.scale) || 1;
+    const x = (zoom && zoom.x) || 0;
+    const y = (zoom && zoom.y) || 0;
+    mediaEl.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  // Cogumelo ativo = tags-hidden removido do body (mesmo estado que mostra a lixeira)
+  function isZoomModeActive() {
+    return !document.body.classList.contains('tags-hidden');
+  }
+
+  // Baixa o vídeo/foto — só funciona com o 🍄 ativo (mesmo estado da lixeira)
+  function guessFileExtension(blob, kind) {
+    const type = blob && blob.type ? blob.type : '';
+    if (type.includes('/')) {
+      let ext = type.split('/')[1].split(';')[0];
+      if (ext === 'quicktime') ext = 'mov';
+      if (ext === 'jpeg') ext = 'jpg';
+      return ext;
+    }
+    return kind === 'video' ? 'mp4' : 'jpg';
+  }
+
+  function downloadMediaItem(id, kind, url, blob) {
+    if (document.body.classList.contains('tags-hidden')) return; // desativado sem o 🍄
+    const ext = guessFileExtension(blob, kind);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${kind === 'video' ? 'video' : 'foto'}_${id}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function enablePinchZoom(cell, mediaEl) {
+    let pinching = false;
+    let startDist = 0, startScale = 1, startMid = { x: 0, y: 0 }, startTranslate = { x: 0, y: 0 };
+    let curScale = 1, curX = 0, curY = 0;
+
+    function syncFromMeta() {
+      const meta = getMetaItem(cell.dataset.id) || {};
+      const z = meta.zoom || { scale: 1, x: 0, y: 0 };
+      curScale = z.scale || 1;
+      curX = z.x || 0;
+      curY = z.y || 0;
+    }
+    syncFromMeta();
+
+    cell.addEventListener('touchstart', (e) => {
+      if (!isZoomModeActive()) return;
+      if (e.touches.length === 2) {
+        pinching = true;
+        startDist = touchDist(e.touches[0], e.touches[1]);
+        startScale = curScale;
+        startMid = touchMid(e.touches[0], e.touches[1]);
+        startTranslate = { x: curX, y: curY };
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    cell.addEventListener('touchmove', (e) => {
+      if (!pinching || e.touches.length !== 2) return;
+      e.preventDefault();
+
+      const newDist = touchDist(e.touches[0], e.touches[1]);
+      const newMid = touchMid(e.touches[0], e.touches[1]);
+
+      let scale = startScale * (newDist / startDist);
+      scale = Math.max(1, Math.min(4, scale));
+
+      const dx = newMid.x - startMid.x;
+      const dy = newMid.y - startMid.y;
+
+      const rect = cell.getBoundingClientRect();
+      const x = clampZoomOffset(startTranslate.x + dx, scale, rect.width);
+      const y = clampZoomOffset(startTranslate.y + dy, scale, rect.height);
+
+      curScale = scale;
+      curX = x;
+      curY = y;
+
+      applyZoomStyle(mediaEl, { scale, x, y });
+    }, { passive: false });
+
+    function commitZoom() {
+      if (!pinching) return;
+      pinching = false;
+      updateMetaItem(cell.dataset.id, { zoom: { scale: curScale, x: curX, y: curY } });
+    }
+
+    cell.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) commitZoom();
+    });
+    cell.addEventListener('touchcancel', commitZoom);
+  }
+
+  // Constrói a célula visual a partir de um blob (vindo do upload ou do IndexedDB ao recarregar)
+  async function buildCell(meta, blob, thumbDataUrl) {
+    const url = blob ? URL.createObjectURL(blob) : null;
+
+    // Wrapper (cell + footer)
+    const wrapper = document.createElement('div');
+    wrapper.className = 'cell-wrapper';
+    wrapper.dataset.id = meta.id;
+
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.dataset.id = meta.id;
+
+    const footer = document.createElement('div');
+    footer.className = 'cell-footer';
+
+    if (meta.kind === 'image') {
+      const img = document.createElement('img');
+      img.src = url;
+      trackBlob(url, img);
+      cell.appendChild(img);
+
+      const savedZoomImg = (getMetaItem(meta.id) || {}).zoom;
+      if (savedZoomImg) applyZoomStyle(img, savedZoomImg);
+      enablePinchZoom(cell, img);
+
+      const deleteBtn = document.createElement('div');
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.innerHTML = ICON_TRASH;
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteMediaItem(meta.id, cell, null);
+      });
+      cell.appendChild(deleteBtn);
+
+      const downloadBtnImg = document.createElement('div');
+      downloadBtnImg.className = 'download-btn';
+      downloadBtnImg.innerHTML = ICON_DOWNLOAD;
+      downloadBtnImg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        downloadMediaItem(meta.id, 'image', url, blob);
+      });
+      cell.appendChild(downloadBtnImg);
+
+      const tag = document.createElement('div');
+      tag.className = 'type-tag';
+      tag.textContent = 'foto';
+      cell.appendChild(tag);
+
+      // Botão de categoria — fica sempre visível no topo da célula (não é ocultado pelo 🍄)
+      const controlsImg = document.createElement('div');
+      controlsImg.className = 'controls';
+      controlsImg.style.right = '44px'; // desvia da etiqueta "foto" que ocupa o canto direito
+      const catAddBtnImg = document.createElement('div');
+      catAddBtnImg.className = 'cat-add-btn';
+      catAddBtnImg.textContent = '+';
+      catAddBtnImg.title = 'Adicionar categoria';
+      catAddBtnImg.addEventListener('click', (e) => { e.stopPropagation(); openCatPanel(cell); });
+      controlsImg.appendChild(catAddBtnImg);
+      cell.appendChild(controlsImg);
+
+      const promoteBtnImg = document.createElement('div');
+      promoteBtnImg.className = 'promote-btn';
+      promoteBtnImg.textContent = '⬆️';
+      promoteBtnImg.title = 'Confirmar: subir para o grupo do checklist';
+      promoteBtnImg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const set = getPendingPromotion();
+        set.delete(meta.id);
+        savePendingPromotion(set);
+        applyChecklistHighlight();
+      });
+      cell.appendChild(promoteBtnImg);
+
+      // Restore saved footer
+      renderCellFooter(cell);
+
+      wrapper.appendChild(cell);
+      wrapper.appendChild(footer);
+      grid.appendChild(wrapper);
+      return;
+    }
+
+    // vídeo
+    const hasVideo = !!blob;
+    let video = null;
+
+    if (hasVideo) {
+      video = document.createElement('video');
+      // src NÃO é atribuído aqui — fica em espera até o videoObserver
+      // detectar que este quadro está perto/dentro da tela (ver
+      // bloco LAZY LOAD + LAZY PLAYBACK acima). O blob original fica
+      // guardado em videoBlobMap pra recriar o src sob demanda.
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.setAttribute('webkit-playsinline', 'true');
+      videoBlobMap.set(video, blob);
+
+      // Poster já pronto desde a criação da célula — é isso que garante
+      // que o quadro NUNCA apareça branco: mesmo antes de qualquer
+      // tentativa de carregar/tocar o vídeo de verdade, já existe uma
+      // imagem estática ocupando o lugar dele.
+      if (thumbDataUrl) {
+        video.poster = thumbDataUrl;
+        video.dataset.posterReady = 'true';
+      }
+
+      const savedZoomVideo = (getMetaItem(meta.id) || {}).zoom;
+      if (savedZoomVideo) applyZoomStyle(video, savedZoomVideo);
+
+      // estado: true = próximo toque toca COM som, false = próximo toque MUDO
+      video.dataset.nextSound = 'true';
+      allFrontVideos.push(video);
+      // OBS: videoObserver.observe(video) é chamado só depois que o vídeo
+      // estiver realmente anexado ao DOM (mais abaixo) — ver comentário lá.
+    } else {
+      cell.classList.add('no-video');
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'controls';
+
+    const deleteBtn = document.createElement('div');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.innerHTML = ICON_TRASH;
+
+    const addBtn = document.createElement('div');
+    addBtn.className = 'add-btn';
+    addBtn.textContent = '+';
+    // O botão de resposta agora fica no rodapé (embaixo do vídeo), junto com as tags —
+    // é anexado pela renderCellFooter, que o oculta junto com o resto quando o 🍄 é ativado.
+    cell._addBtn = addBtn;
+
+    // Botão de categoria — fica sempre visível no topo da célula (não é ocultado pelo 🍄)
+    const catAddBtn = document.createElement('div');
+    catAddBtn.className = 'cat-add-btn';
+    catAddBtn.textContent = '+';
+    catAddBtn.title = 'Adicionar categoria';
+    catAddBtn.addEventListener('click', (e) => { e.stopPropagation(); openCatPanel(cell); });
+
+    const badge = document.createElement('div');
+    badge.className = 'badge';
+    badge.innerHTML = ICON_SOUND_OFF;
+
+    controls.appendChild(catAddBtn);
+    controls.appendChild(badge);
+
+    const pulse = document.createElement('div');
+    pulse.className = 'pulse';
+
+    const cornerIndicator = document.createElement('div');
+    cornerIndicator.className = 'corner-indicator';
+    cornerIndicator.innerHTML = ICON_PAUSE;
+
+    const answerOverlay = document.createElement('div');
+    answerOverlay.className = 'answer-overlay';
+
+    if (hasVideo) {
+      cell.appendChild(video);
+    } else {
+      attachVideoPlaceholder(cell, meta.id);
+    }
+    const promoteBtn = document.createElement('div');
+    promoteBtn.className = 'promote-btn';
+    promoteBtn.textContent = '⬆️';
+    promoteBtn.title = 'Confirmar: subir para o grupo do checklist';
+    promoteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const set = getPendingPromotion();
+      set.delete(meta.id);
+      savePendingPromotion(set);
+      applyChecklistHighlight();
+    });
+
+    cell.appendChild(pulse);
+    cell.appendChild(answerOverlay);
+    cell.appendChild(controls);
+    cell.appendChild(deleteBtn);
+    cell.appendChild(cornerIndicator);
+    cell.appendChild(promoteBtn);
+
+    wrapper.appendChild(cell);
+    wrapper.appendChild(footer);
+    grid.appendChild(wrapper);
+
+    if (hasVideo) {
+    // Só agora, com o vídeo JÁ anexado ao DOM (dentro da grade real),
+    // é que registramos o IntersectionObserver. Observar um elemento
+    // ainda "solto" (fora do document) fazia o cálculo inicial de
+    // visibilidade falhar silenciosamente em alguns aparelhos/navegadores
+    // — o vídeo nunca recebia o aviso de "estou na tela" e ficava
+    // permanentemente branco até um scroll forçar reavaliação.
+    videoObserver.observe(video);
+
+    // Não força play() aqui — o videoObserver decide, com base na
+    // visibilidade real do vídeo na tela (ver LAZY PLAYBACK acima).
+
+    video.addEventListener('click', (e) => {
+      const rect = cell.getBoundingClientRect();
+      const relY = rect.height > 0 ? (e.clientY - rect.top) / rect.height : 1;
+
+      // Ao tocar em qualquer região deste vídeo, some o indicador de pausa dos outros vídeos
+      document.querySelectorAll('.corner-indicator.visible').forEach(el => {
+        if (el !== cornerIndicator) el.classList.remove('visible');
+      });
+
+      // Toque nos 20% de cima: só pausa/retoma, sem recomeçar e sem mexer no som
+      if (relY < 0.2) {
+        if (video.paused) {
+          visibleFrontVideos.add(video);
+          activateVideo(video);
+          cornerIndicator.classList.remove('visible');
+        } else {
+          video.pause();
+          cornerIndicator.classList.add('visible');
+        }
+        return;
+      }
+
+      // Toque nos 80% de baixo: comportamento original (recomeça e alterna som)
+      cornerIndicator.classList.remove('visible');
+      const willHaveSound = video.dataset.nextSound === 'true';
+
+      visibleFrontVideos.add(video);
+      activateVideo(video);
+      video.currentTime = 0;
+      video.muted = !willHaveSound;
+      video.play().catch(() => {});
+
+      // sempre que clica em um vídeo, garante que os outros voltem ao normal:
+      // sem resposta visível, em loop, e mudos se este tocar com som
+      allFrontVideos.forEach(v => {
+        if (v === video) return;
+
+        if (willHaveSound) {
+          v.muted = true;
+          v.dataset.nextSound = 'true';
+          const otherBadge = v.closest('.cell') && v.closest('.cell').querySelector('.badge');
+          if (otherBadge) otherBadge.innerHTML = ICON_SOUND_OFF;
+        }
+
+        const otherCell = v.closest('.cell');
+        if (otherCell) {
+          const otherOverlay = otherCell.querySelector('.answer-overlay');
+          const otherAddBtn = otherCell.parentElement.querySelector('.add-btn');
+          if (otherOverlay) {
+            otherOverlay.classList.remove('visible');
+            const ansVideo = otherOverlay.querySelector('video');
+            if (ansVideo) ansVideo.pause();
+          }
+          if (otherAddBtn) otherAddBtn.classList.remove('showing');
+        }
+
+        if (canPlay(v) && v.paused) v.play().catch(() => {});
+      });
+
+      badge.innerHTML = willHaveSound ? ICON_SOUND_ON : ICON_SOUND_OFF;
+
+      pulse.innerHTML = willHaveSound ? ICON_SOUND_ON : ICON_PLAY;
+      pulse.classList.remove('show');
+      void pulse.offsetWidth; // reflow pra reiniciar a animação
+      pulse.classList.add('show');
+
+      // alterna o estado pro próximo toque
+      video.dataset.nextSound = willHaveSound ? 'false' : 'true';
+    });
+    } // fim if (hasVideo)
+
+    addBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (cell.dataset.hasAnswer === 'true' || addBtn.classList.contains('has-answer')) {
+        toggleAnswer(cell);
+      } else {
+        openAnswerModal(cell);
+      }
+    });
+
+    deleteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteMediaItem(meta.id, cell, video);
+    });
+
+    if (hasVideo) {
+      const downloadBtnVideo = document.createElement('div');
+      downloadBtnVideo.className = 'download-btn';
+      downloadBtnVideo.innerHTML = ICON_DOWNLOAD;
+      downloadBtnVideo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        downloadMediaItem(meta.id, 'video', url, blob);
+      });
+      cell.appendChild(downloadBtnVideo);
+
+      const deleteVideoBtn = document.createElement('div');
+      deleteVideoBtn.className = 'delete-video-btn';
+      deleteVideoBtn.innerHTML = ICON_VIDEO_OFF;
+      deleteVideoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeVideoOnly(meta.id, cell, video);
+      });
+      cell.appendChild(deleteVideoBtn);
+
+      const fullscreenBtn = document.createElement('div');
+      fullscreenBtn.className = 'fullscreen-btn';
+      fullscreenBtn.innerHTML = ICON_FULLSCREEN;
+      fullscreenBtn.title = 'Abrir em tela cheia';
+      fullscreenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openVideoFullscreen(blob, video);
+      });
+      cell.appendChild(fullscreenBtn);
+
+      enablePinchZoom(cell, video);
+    }
+
+    // Se já existe resposta salva (carregada do IndexedDB), restaura o estado do botão
+    const fullMeta = getMetaItem(meta.id);
+    if (fullMeta && fullMeta.answerType) {
+      await renderAnswerContent(cell, meta.id);
+      addBtn.textContent = 'R';
+      addBtn.classList.add('has-answer');
+    }
+
+    // Restore categories/costs footer
+    renderCellFooter(cell);
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // CATEGORY & COST SYSTEM
+  // ═══════════════════════════════════════════════════════
+
+  // activeFilter: '' | 'CASA' | 'RUA' | 'IMPROVISO'
+  let activeFilter = '';
+  let currentCatCell = null;
+
+  const fab = document.getElementById('fab');
+  const fabLabel = document.getElementById('fabLabel');
+  const filterPanel = document.getElementById('filterPanel');
+  const catPanelBackdrop = document.getElementById('catPanelBackdrop');
+  const costList = document.getElementById('costList');
+  const costInput = document.getElementById('costInput');
+  const catPanelBgVideo = document.getElementById('catPanelBgVideo');
+  const catPanelBgImg = document.getElementById('catPanelBgImg');
+  let catPanelBgObjectUrl = null;
+
+  const fabChecklist = document.getElementById('fabChecklist');
+  const checklistBackdrop = document.getElementById('checklistBackdrop');
+  const checklistItemsEl = document.getElementById('checklistItems');
+  const checklistEmptyEl = document.getElementById('checklistEmpty');
+
+  const CHECKLIST_KEY = 'galeria_itens_que_tenho_v1';
+
+  function normalizeItemText(s) {
+    return (s || '').trim().toLowerCase();
+  }
+
+  function getOwnedItems() {
+    try {
+      const raw = localStorage.getItem(CHECKLIST_KEY);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) { return new Set(); }
+  }
+
+  function saveOwnedItems(set) {
+    localStorage.setItem(CHECKLIST_KEY, JSON.stringify(Array.from(set)));
+  }
+
+  const FAVORITE_KEY = 'galeria_itens_favoritos_v1';
+
+  function getFavoriteItems() {
+    try {
+      const raw = localStorage.getItem(FAVORITE_KEY);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) { return new Set(); }
+  }
+
+  function saveFavoriteItems(set) {
+    localStorage.setItem(FAVORITE_KEY, JSON.stringify(Array.from(set)));
+  }
+
+  // "Impossível no momento" — estado independente do owned, marcado com o X vermelho
+  const IMPOSSIBLE_KEY = 'galeria_itens_impossiveis_v1';
+
+  function getImpossibleItems() {
+    try {
+      const raw = localStorage.getItem(IMPOSSIBLE_KEY);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) { return new Set(); }
+  }
+
+  function saveImpossibleItems(set) {
+    localStorage.setItem(IMPOSSIBLE_KEY, JSON.stringify(Array.from(set)));
+  }
+
+  // Vídeos que acabaram de receber o PRIMEIRO item de checklist (antes não
+  // tinham nenhum) e estão esperando o usuário tocar no ⬆️ pra subir de
+  // posição. Guarda os IDs dos vídeos (não o texto do item).
+  const PENDING_PROMOTION_KEY = 'galeria_pendente_subida_v1';
+
+  function getPendingPromotion() {
+    try {
+      const raw = localStorage.getItem(PENDING_PROMOTION_KEY);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch (e) { return new Set(); }
+  }
+
+  function savePendingPromotion(set) {
+    localStorage.setItem(PENDING_PROMOTION_KEY, JSON.stringify(Array.from(set)));
+  }
+
+  // Aplica (ou remove) o visual "super vermelho" em TODAS as ocorrências do
+  // mesmo texto de item, nas células da galeria — chamado sempre que o
+  // toggle vermelho é clicado em qualquer um dos popups.
+  function syncImpossibleVisual(norm, isImpossible) {
+    document.querySelectorAll('.cell-cost-item').forEach(el => {
+      if (el.dataset.norm === norm) {
+        el.classList.toggle('cost-impossible', isImpossible);
+      }
+    });
+  }
+
+  // Junta todos os textos (custos/dependências) de todos os vídeos, sem repetir
+  function getAllUniqueItemTexts() {
+    const meta = loadMeta();
+    const seen = new Map(); // normalizado -> texto original
+    meta.forEach(item => {
+      (item.costs || []).forEach(c => {
+        const norm = normalizeItemText(c);
+        if (norm && !seen.has(norm)) seen.set(norm, c.trim());
+      });
+    });
+
+    // Inclui também os itens de um backup já importado mas que ainda
+    // está "esperando" os vídeos serem adicionados/carregados (ver
+    // pendingLightBackup) — assim a checklist mostra a lista COMPLETA
+    // assim que o backup é importado, sem precisar esperar cada vídeo
+    // entrar na galeria pra só então o item aparecer.
+    if (pendingLightBackup && pendingLightBackup.byName) {
+      pendingLightBackup.byName.forEach(bItem => {
+        (bItem.costs || []).forEach(c => {
+          const norm = normalizeItemText(c);
+          if (norm && !seen.has(norm)) seen.set(norm, c.trim());
+        });
+      });
+    }
+
+    return Array.from(seen.entries()).map(([norm, text]) => ({ norm, text }));
+  }
+
+  function renderChecklistPanel() {
+    const owned = getOwnedItems();
+    const favorites = getFavoriteItems();
+    const impossible = getImpossibleItems();
+    const allItems = getAllUniqueItemTexts();
+
+    // Favoritos (estrela amarela) sempre no topo; resto mantém a ordem original
+    allItems.sort((a, b) => {
+      const favA = favorites.has(a.norm) ? 1 : 0;
+      const favB = favorites.has(b.norm) ? 1 : 0;
+      return favB - favA;
+    });
+
+    checklistItemsEl.innerHTML = '';
+
+    if (!allItems.length) {
+      checklistEmptyEl.style.display = 'block';
+      checklistItemsEl.style.display = 'none';
+      return;
+    }
+    checklistEmptyEl.style.display = 'none';
+    checklistItemsEl.style.display = 'flex';
+
+    allItems.forEach(({ norm, text }) => {
+      const row = document.createElement('label');
+      row.className = 'checklist-item-row'
+        + (owned.has(norm) ? ' checked' : '')
+        + (impossible.has(norm) ? ' impossible-row' : '');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'checklist-checkbox';
+      checkbox.checked = owned.has(norm);
+
+      checkbox.addEventListener('change', () => {
+        const set = getOwnedItems();
+        if (checkbox.checked) set.add(norm);
+        else set.delete(norm);
+        saveOwnedItems(set);
+        row.classList.toggle('checked', checkbox.checked);
+        applyFilterAndSort();
+      });
+
+      const span = document.createElement('span');
+      span.className = 'checklist-item-text';
+      span.textContent = text;
+
+      // Caixinha com X vermelho — marca/desmarca "impossível no momento"
+      const impossibleBtn = document.createElement('span');
+      impossibleBtn.className = 'impossible-toggle' + (impossible.has(norm) ? ' active' : '');
+      impossibleBtn.title = 'Marcar como impossível no momento';
+      impossibleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const set = getImpossibleItems();
+        const nowActive = !set.has(norm);
+        if (nowActive) set.add(norm); else set.delete(norm);
+        saveImpossibleItems(set);
+
+        // Marcar como impossível desmarca automaticamente o "concluído"
+        // (não faz sentido ter os dois estados ao mesmo tempo)
+        if (nowActive) {
+          const ownedSet = getOwnedItems();
+          if (ownedSet.has(norm)) {
+            ownedSet.delete(norm);
+            saveOwnedItems(ownedSet);
+            checkbox.checked = false;
+            row.classList.remove('checked');
+          }
+        }
+
+        impossibleBtn.classList.toggle('active', nowActive);
+        row.classList.toggle('impossible-row', nowActive);
+        syncImpossibleVisual(norm, nowActive);
+        applyChecklistHighlight();
+      });
+
+      const star = document.createElement('span');
+      star.className = 'checklist-star' + (favorites.has(norm) ? ' favorited' : '');
+      star.textContent = '★';
+      star.title = 'Marcar como favorito (sempre no topo)';
+      star.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const favSet = getFavoriteItems();
+        if (favSet.has(norm)) favSet.delete(norm);
+        else favSet.add(norm);
+        saveFavoriteItems(favSet);
+        renderChecklistPanel();
+      });
+
+      row.appendChild(checkbox);
+      row.appendChild(span);
+      row.appendChild(impossibleBtn);
+      row.appendChild(star);
+      checklistItemsEl.appendChild(row);
+    });
+  }
+
+  // Aplica os neons verde/vermelho e empurra os "completos" pro topo de cada grid
+  function applyChecklistHighlight() {
+    const owned = getOwnedItems();
+    const impossible = getImpossibleItems();
+    const wrappers = Array.from(document.querySelectorAll('.cell-wrapper'));
+    const pendingPromotion = getPendingPromotion();
+    let pendingChanged = false;
+
+    wrappers.forEach(w => {
+      const id = w.dataset.id;
+      const meta = getMetaItem(id) || {};
+      const costs = (meta.costs || []).map(normalizeItemText).filter(Boolean);
+
+      w.classList.remove('checklist-complete', 'checklist-incomplete');
+
+      // Se o vídeo ficou sem nenhum item (ex: todos os itens foram
+      // apagados), não faz sentido continuar "esperando confirmação" —
+      // limpa a flag.
+      if (costs.length === 0 && pendingPromotion.has(id)) {
+        pendingPromotion.delete(id);
+        pendingChanged = true;
+      }
+
+      const isPending = pendingPromotion.has(id);
+
+      // Enquanto estiver pendente, o vídeo NÃO recebe o neon (fica como se
+      // ainda não tivesse checklist) — só ganha o neon e sobe de posição
+      // quando o usuário confirma tocando no ⬆️.
+      if (costs.length > 0 && !isPending) {
+        // Se qualquer item deste vídeo estiver marcado como "impossível no
+        // momento" (X vermelho), o neon fica vermelho na hora — não importa
+        // se os outros itens estão todos marcados como concluído.
+        const hasImpossible = costs.some(c => impossible.has(c));
+        const allOwned = costs.every(c => owned.has(c));
+        w.classList.add((hasImpossible || !allOwned) ? 'checklist-incomplete' : 'checklist-complete');
+      }
+
+      const promoteBtn = w.querySelector('.promote-btn');
+      if (promoteBtn) promoteBtn.classList.toggle('visible', isPending && costs.length > 0);
+    });
+
+    if (pendingChanged) savePendingPromotion(pendingPromotion);
+
+    // Agrupa em 3 blocos, nesta ordem: 1º os verdes (checklist completa),
+    // 2º os vermelhos (tem checklist mas falta algo) todos juntos, 3º os
+    // sem neon nenhum (vídeo não tem checklist). Dentro de cada bloco,
+    // mantém a ordem original de upload (index no meta) como critério de
+    // desempate, pra não ficar embaralhando toda vez que recalcula.
+    const metaOrderIndex = new Map();
+    loadMeta().forEach((item, idx) => metaOrderIndex.set(item.id, idx));
+
+    [document.getElementById('grid'), document.getElementById('gridMatch')].forEach(container => {
+      if (!container) return;
+      Array.from(container.children)
+        .filter(c => c.classList && c.classList.contains('cell-wrapper'))
+        .forEach(w => {
+          const base = metaOrderIndex.has(w.dataset.id) ? metaOrderIndex.get(w.dataset.id) : 0;
+          let tier = 2; // sem checklist — por último
+          if (w.classList.contains('checklist-complete')) tier = 0;       // verde — primeiro
+          else if (w.classList.contains('checklist-incomplete')) tier = 1; // vermelho — no meio, tudo junto
+          w.style.order = (tier * 1000000) + base;
+        });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // ATUALIZAÇÃO "AO VIVO" DURANTE O CARREGAMENTO INICIAL
+  // ═══════════════════════════════════════════════════════
+  // Enquanto o init() ainda está montando os ~270 vídeos (um a um,
+  // porque cada um precisa buscar o blob no IndexedDB e gerar
+  // miniatura), o usuário pode importar um backup de textos/checklist
+  // a qualquer momento. O import já grava tudo no localStorage na hora
+  // (via updateMetaItem), e cada célula nova que o init() monta depois
+  // disso já nasce lendo o texto/categoria/resposta atualizados — isso
+  // já acontece sozinho porque buildCell() sempre relê o meta mais
+  // recente do localStorage antes de desenhar a célula.
+  //
+  // A única coisa que NÃO se atualiza sozinha nas células que ainda vão
+  // ser montadas é o destaque neon (verde/vermelho) da checklist de
+  // itens, porque isso é decidido de uma vez só, olhando pra todas as
+  // células que já existem na tela no momento do import. Por isso,
+  // enquanto o carregamento inicial estiver rolando, ficamos reaplicando
+  // esse destaque periodicamente — assim, conforme cada vídeo novo entra
+  // na tela, ele já pode nascer com o neon certo, sem precisar esperar
+  // o carregamento todo terminar nem reabrir o painel de checklist.
+  //
+  // O reaplique é "throttled" (a cada poucos itens, não em TODOS) pra
+  // não pesar no carregamento, que já é lento por conta dos 270 vídeos.
+  function maybeLiveRefreshChecklist(force) {
+    if (!isInitialLoading && !force) return;
+    applyChecklistHighlight();
+  }
+
+  function toggleChecklistPanel() {
+    const opening = !checklistBackdrop.classList.contains('visible');
+    if (opening) renderChecklistPanel();
+    checklistBackdrop.classList.toggle('visible', opening);
+    fabChecklist.classList.toggle('active', opening);
+  }
+
+  fabChecklist.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleChecklistPanel();
+  });
+
+  // ═══════════════════════════════════════════════════════
+  // Ao clicar "Pronto ✓" na checklist: abre em tela cheia o primeiro
+  // vídeo já carregado que estiver COMPLETO (todos os itens marcados
+  // como "tenho", nenhum marcado como impossível — mesmo critério do
+  // neon verde). Se nenhum vídeo completo tiver carregado ainda, fica
+  // esperando (a galeria continua carregando em segundo plano, ou você
+  // pode voltar na checklist e marcar mais itens) e abre sozinho assim
+  // que um aparecer.
+  // ═══════════════════════════════════════════════════════
+  let waitingForCompleteVideo = false;
+  let completeVideoWatcherTimer = null;
+
+  function findFirstCompleteVideoEl() {
+    const wrappers = document.querySelectorAll('.cell-wrapper.checklist-complete');
+    for (const wrapper of wrappers) {
+      const videoEl = wrapper.querySelector('video');
+      if (videoEl && videoBlobMap.get(videoEl)) return videoEl;
+    }
+    return null;
+  }
+
+  function stopWaitingForCompleteVideo() {
+    waitingForCompleteVideo = false;
+    if (completeVideoWatcherTimer) {
+      clearInterval(completeVideoWatcherTimer);
+      completeVideoWatcherTimer = null;
+    }
+  }
+
+  function openFirstCompleteVideoFullscreenOrWait() {
+    stopWaitingForCompleteVideo();
+
+    const tryOpen = () => {
+      const videoEl = findFirstCompleteVideoEl();
+      if (!videoEl) return false;
+      openVideoFullscreen(videoBlobMap.get(videoEl), videoEl);
+      return true;
+    };
+
+    if (tryOpen()) return;
+
+    // Nenhum vídeo completo carregado ainda — espera aparecer um.
+    showToast(
+      'Aguardando vídeo completo…',
+      'Assim que um vídeo com todos os itens marcados terminar de carregar, ele abre em tela cheia sozinho.',
+      'success'
+    );
+    waitingForCompleteVideo = true;
+    completeVideoWatcherTimer = setInterval(() => {
+      if (tryOpen()) stopWaitingForCompleteVideo();
+    }, 700);
+  }
+
+  document.getElementById('checklistClose').addEventListener('click', () => {
+    checklistBackdrop.classList.remove('visible');
+    fabChecklist.classList.remove('active');
+    openFirstCompleteVideoFullscreenOrWait();
+  });
+
+  checklistBackdrop.addEventListener('click', (e) => {
+    if (e.target === checklistBackdrop) {
+      checklistBackdrop.classList.remove('visible');
+      fabChecklist.classList.remove('active');
+    }
+  });
+
+  // ── POPUP DE ITENS DO VÍDEO (clique em qualquer texto de custo/dependência) ──
+  const itemPopupBackdrop = document.getElementById('itemPopupBackdrop');
+  const itemPopupList = document.getElementById('itemPopupList');
+
+  // Abre o popup com TODOS os itens (custos/dependências) do vídeo dono do texto clicado
+  function openItemPopup(costs, videoId) {
+    itemPopupList.innerHTML = '';
+    const owned = getOwnedItems();
+    const impossible = getImpossibleItems();
+
+    costs.forEach((c, idx) => {
+      const norm = normalizeItemText(c);
+      const text = c.trim();
+
+      const row = document.createElement('label');
+      row.className = 'checklist-item-row'
+        + (owned.has(norm) ? ' checked' : '')
+        + (impossible.has(norm) ? ' impossible-row' : '');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'checklist-checkbox';
+      checkbox.checked = owned.has(norm);
+
+      checkbox.addEventListener('change', () => {
+        const set = getOwnedItems();
+        if (checkbox.checked) set.add(norm);
+        else set.delete(norm);
+        saveOwnedItems(set);
+        row.classList.toggle('checked', checkbox.checked);
+
+        // Sincroniza com o painel de checklist (✅ flutuante) e com os neons das células
+        applyChecklistHighlight();
+        if (checklistBackdrop.classList.contains('visible')) renderChecklistPanel();
+
+        // Atualiza visualmente todos os textos de custo iguais (mesmo item) em todas as células
+        document.querySelectorAll('.cell-cost-item').forEach(el => {
+          if (el.dataset.norm === norm) {
+            el.classList.toggle('cost-owned', checkbox.checked);
+            el.classList.toggle('cost-missing', !checkbox.checked);
+          }
+        });
+      });
+
+      const span = document.createElement('span');
+      span.className = 'checklist-item-text';
+      span.textContent = text;
+
+      // Caixinha com X vermelho — marca/desmarca "impossível no momento"
+      const impossibleBtn = document.createElement('span');
+      impossibleBtn.className = 'impossible-toggle' + (impossible.has(norm) ? ' active' : '');
+      impossibleBtn.title = 'Marcar como impossível no momento';
+      impossibleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const set = getImpossibleItems();
+        const nowActive = !set.has(norm);
+        if (nowActive) set.add(norm); else set.delete(norm);
+        saveImpossibleItems(set);
+
+        // Marcar como impossível desmarca automaticamente o "concluído"
+        // (não faz sentido ter os dois estados ao mesmo tempo)
+        if (nowActive) {
+          const ownedSet = getOwnedItems();
+          if (ownedSet.has(norm)) {
+            ownedSet.delete(norm);
+            saveOwnedItems(ownedSet);
+            checkbox.checked = false;
+            row.classList.remove('checked');
+          }
+        }
+
+        impossibleBtn.classList.toggle('active', nowActive);
+        row.classList.toggle('impossible-row', nowActive);
+
+        // Sincroniza com o painel flutuante (se aberto), com o texto nas
+        // células e com o neon verde/vermelho
+        if (checklistBackdrop.classList.contains('visible')) renderChecklistPanel();
+        syncImpossibleVisual(norm, nowActive);
+        applyChecklistHighlight();
+      });
+
+      // Lixeira — exclui só essa linha (esse item) do vídeo atual
+      const deleteBtn = document.createElement('span');
+      deleteBtn.className = 'item-delete-btn';
+      deleteBtn.textContent = '🗑️';
+      deleteBtn.title = 'Excluir este item deste vídeo';
+      deleteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!videoId) return;
+        if (!confirm(`Excluir "${text}" deste vídeo?`)) return;
+
+        const m = getMetaItem(videoId) || {};
+        const newCosts = (m.costs || []).filter((_, j) => j !== idx);
+        updateMetaItem(videoId, { costs: newCosts });
+
+        const cellEl = document.querySelector(`.cell[data-id="${videoId}"]`);
+        if (cellEl) renderCellFooter(cellEl);
+
+        // Recalcula o neon verde/vermelho da célula (ele depende da lista de
+        // custos, que acabou de mudar — sem isso o neon antigo ficava "preso")
+        applyChecklistHighlight();
+
+        if (checklistBackdrop.classList.contains('visible')) renderChecklistPanel();
+
+        if (newCosts.length > 0) {
+          openItemPopup(newCosts, videoId); // re-renderiza o popup sem essa linha
+        } else {
+          closeItemPopup();
+        }
+      });
+
+      row.appendChild(checkbox);
+      row.appendChild(span);
+      row.appendChild(impossibleBtn);
+      row.appendChild(deleteBtn);
+      itemPopupList.appendChild(row);
+    });
+
+    itemPopupBackdrop.classList.add('visible');
+  }
+
+  function closeItemPopup() {
+    itemPopupBackdrop.classList.remove('visible');
+  }
+
+  document.getElementById('itemPopupClose').addEventListener('click', closeItemPopup);
+
+  itemPopupBackdrop.addEventListener('click', (e) => {
+    if (e.target === itemPopupBackdrop) closeItemPopup();
+  });
+
+  // ═══════════════════════════════════════════════════════
+  // POPUP DE VÍDEO EM TELA CHEIA (botão ⛶ no canto superior esquerdo)
+  // ═══════════════════════════════════════════════════════
+  const videoFullscreenBackdrop = document.getElementById('videoFullscreenBackdrop');
+  const vfsVideo = document.getElementById('vfsVideo');
+  const vfsClose = document.getElementById('vfsClose');
+  const vfsRestart = document.getElementById('vfsRestart');
+  const vfsPrev = document.getElementById('vfsPrev');
+  const vfsNext = document.getElementById('vfsNext');
+  const vfsChecklistEl = document.getElementById('vfsChecklist');
+  let vfsObjectUrl = null;
+  // Wrapper (.cell-wrapper) do vídeo atualmente aberto em tela cheia —
+  // usado pelos botões ◀️/▶️ pra saber qual é o vídeo anterior/próximo.
+  let vfsCurrentWrapper = null;
+
+  // Lista de vídeos "navegáveis" (já carregados, visíveis na tela agora),
+  // na ordem visual real em que aparecem — de cima pra baixo, esquerda
+  // pra direita — igual à leitura natural da grade, independente de
+  // estarem na grade principal ou na de resultados do filtro.
+  function getNavigableVideoWrappers() {
+    const wrappers = Array.from(document.querySelectorAll('.cell-wrapper')).filter(w => {
+      if (w.offsetParent === null) return false; // escondido (display:none em algum ancestral)
+      const videoEl = w.querySelector('video');
+      return !!(videoEl && videoBlobMap.get(videoEl));
+    });
+    wrappers.sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      if (Math.abs(ra.top - rb.top) > 2) return ra.top - rb.top;
+      return ra.left - rb.left;
+    });
+    return wrappers;
+  }
+
+  // Mostra/esconde ◀️ e ▶️ conforme existir vídeo anterior/próximo.
+  // retriesLeft: quantas vezes ainda pode tentar de novo caso o vídeo
+  // atual ainda não seja encontrado na lista (layout da grade pode não
+  // ter assentado ainda — acontece sobretudo quando o vídeo abre
+  // sozinho em tela cheia logo ao carregar a página, ou na primeiríssima
+  // vez que o fullscreen é aberto).
+  function updateVfsNavButtons(retriesLeft) {
+    if (retriesLeft === undefined) retriesLeft = 15;
+
+    if (!vfsCurrentWrapper) {
+      vfsPrev.classList.add('vfs-hidden');
+      vfsNext.classList.add('vfs-hidden');
+      return;
+    }
+    const list = getNavigableVideoWrappers();
+    const idx = list.indexOf(vfsCurrentWrapper);
+
+    if (idx === -1 && retriesLeft > 0) {
+      vfsPrev.classList.add('vfs-hidden');
+      vfsNext.classList.add('vfs-hidden');
+      setTimeout(() => updateVfsNavButtons(retriesLeft - 1), 120);
+      return;
+    }
+
+    vfsPrev.classList.toggle('vfs-hidden', idx <= 0);
+    vfsNext.classList.toggle('vfs-hidden', idx === -1 || idx >= list.length - 1);
+  }
+
+  // Monta a checklist (itens/custos) do vídeo atualmente aberto no
+  // cantinho do fullscreen. Marcar/desmarcar aqui usa exatamente o
+  // mesmo dado ("itens que tenho") do painel de checklist normal — muda
+  // num lugar, reflete no outro e no neon da grade também.
+  function renderVfsChecklist() {
+    vfsChecklistEl.innerHTML = '';
+    if (!vfsCurrentWrapper) {
+      vfsChecklistEl.classList.remove('visible');
+      return;
+    }
+    const id = vfsCurrentWrapper.dataset.id;
+    const meta = getMetaItem(id) || {};
+    const costs = (meta.costs || []).map(c => (c || '').trim()).filter(Boolean);
+
+    if (!costs.length) {
+      vfsChecklistEl.classList.remove('visible');
+      return;
+    }
+
+    const owned = getOwnedItems();
+
+    const title = document.createElement('div');
+    title.className = 'vfs-checklist-title';
+    title.textContent = 'Checklist';
+    vfsChecklistEl.appendChild(title);
+
+    costs.forEach(text => {
+      const norm = normalizeItemText(text);
+      const row = document.createElement('label');
+      row.className = 'vfs-checklist-row' + (owned.has(norm) ? ' checked' : '');
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = owned.has(norm);
+      checkbox.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const set = getOwnedItems();
+        if (checkbox.checked) set.add(norm); else set.delete(norm);
+        saveOwnedItems(set);
+        row.classList.toggle('checked', checkbox.checked);
+        applyFilterAndSort(); // atualiza o neon verde/vermelho na grade
+        if (checklistBackdrop.classList.contains('visible')) renderChecklistPanel();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = text;
+
+      row.appendChild(checkbox);
+      row.appendChild(span);
+      row.addEventListener('click', (e) => e.stopPropagation());
+      vfsChecklistEl.appendChild(row);
+    });
+
+    vfsChecklistEl.classList.add('visible');
+  }
+
+  function vfsGoToRelative(delta) {
+    if (!vfsCurrentWrapper) return;
+    const list = getNavigableVideoWrappers();
+    const idx = list.indexOf(vfsCurrentWrapper);
+    if (idx === -1) return;
+    const targetWrapper = list[idx + delta];
+    if (!targetWrapper) return; // já é o primeiro/último, não faz nada
+    const targetVideo = targetWrapper.querySelector('video');
+    const targetBlob = targetVideo && videoBlobMap.get(targetVideo);
+    if (!targetVideo || !targetBlob) return;
+    openVideoFullscreen(targetBlob, targetVideo);
+  }
+
+  function openVideoFullscreen(blob, sourceVideo) {
+    if (!blob) return;
+    // Se tava esperando um vídeo completo carregar pra abrir sozinho,
+    // e um fullscreen foi aberto por qualquer motivo (esse ou outro
+    // vídeo), cancela a espera pra não abrir um segundo por cima depois.
+    if (typeof stopWaitingForCompleteVideo === 'function') stopWaitingForCompleteVideo();
+
+    // Libera os decoders de vídeo de hardware ANTES de tentar tocar o
+    // fullscreen: o Android só aguenta um número limitado de vídeos
+    // decodificando ao mesmo tempo (ver MAX_CONCURRENT_VIDEOS acima). Com
+    // a grade cheia de vídeos ativos, abrir mais um em tela cheia por
+    // cima costumava "perder a vaga" do decoder — e o vídeo simplesmente
+    // não carregava, variando conforme quantos outros já estavam
+    // tocando no momento do toque (por isso "alguns funcionam, outros
+    // não", sem relação com o vídeo em si). Descarregando todos os da
+    // grade primeiro, o fullscreen sempre tem decoder livre. De quebra,
+    // isso também resolve o som duplicado: o vídeo original para de
+    // tocar enquanto o fullscreen está aberto.
+    activeVideoQueue.slice().forEach(v => deactivateVideo(v));
+
+    vfsObjectUrl = URL.createObjectURL(blob);
+    vfsVideo.src = vfsObjectUrl;
+    vfsVideo.muted = false;
+    videoFullscreenBackdrop.classList.add('visible');
+    document.body.classList.add('vfs-open'); // esconde o header (+ Adicionar mídia / Exportar / Importar) enquanto o fullscreen está aberto
+    vfsVideo.play().catch(() => {}); // autoplay pode ser bloqueado silenciosamente, sem problema
+
+    // Guarda qual vídeo está aberto agora, pra saber pra onde ◀️/▶️ vão
+    // e pra montar a checklist desse vídeo específico no cantinho.
+    vfsCurrentWrapper = sourceVideo ? (sourceVideo.closest('.cell-wrapper') || null) : null;
+    updateVfsNavButtons();
+    renderVfsChecklist();
+  }
+
+  function closeVideoFullscreen() {
+    videoFullscreenBackdrop.classList.remove('visible');
+    document.body.classList.remove('vfs-open'); // mostra o header de novo
+    vfsVideo.pause();
+    vfsVideo.removeAttribute('src');
+    vfsVideo.load();
+    if (vfsObjectUrl) {
+      URL.revokeObjectURL(vfsObjectUrl);
+      vfsObjectUrl = null;
+    }
+    vfsCurrentWrapper = null;
+    vfsChecklistEl.classList.remove('visible');
+    vfsChecklistEl.innerHTML = '';
+
+    // Reativa (recarrega + toca) os vídeos da grade que ainda estão
+    // visíveis na tela — mesma checagem usada como "rede de segurança"
+    // no carregamento inicial do app.
+    requestAnimationFrame(() => {
+      allFrontVideos.forEach(video => {
+        const rect = video.getBoundingClientRect();
+        const isOnScreen = rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight) &&
+                            rect.right > 0 && rect.left < (window.innerWidth || document.documentElement.clientWidth);
+        if (isOnScreen) {
+          visibleFrontVideos.add(video);
+          activateVideo(video);
+        }
+      });
+    });
+  }
+
+  // Se o navegador não conseguir nem assim carregar o vídeo em tela
+  // cheia (arquivo corrompido, formato não suportado etc.), avisa em
+  // vez de deixar a tela preta sem explicação.
+  vfsVideo.addEventListener('error', () => {
+    if (!videoFullscreenBackdrop.classList.contains('visible')) return;
+    showToast('Não foi possível abrir este vídeo', 'O arquivo pode estar corrompido ou em formato não suportado.', 'error');
+  });
+
+  // Tocar em cima do vídeo alterna play/pause — mas como o <video> ocupa
+  // 100% da tela (object-fit: contain), as "barras pretas" do
+  // letterboxing (quando o vídeo não preenche tudo) fazem parte do
+  // próprio elemento <video>, não do backdrop. Sem essa checagem, tocar
+  // nessa área preta (em cima, embaixo ou nas laterais) seria tratado
+  // como toque "no vídeo" e só pausava, em vez de fechar o fullscreen.
+  // Por isso calculamos o retângulo real onde o vídeo é desenhado e só
+  // damos play/pause se o toque caiu dentro dele; fora disso, fecha.
+  function getVfsVideoContentRect() {
+    const rect = vfsVideo.getBoundingClientRect();
+    const vw = vfsVideo.videoWidth;
+    const vh = vfsVideo.videoHeight;
+    if (!vw || !vh) return rect; // ainda sem metadata, assume a área toda
+    const elRatio = rect.width / rect.height;
+    const vidRatio = vw / vh;
+    let contentWidth = rect.width;
+    let contentHeight = rect.height;
+    if (vidRatio > elRatio) {
+      // vídeo mais "largo" que o elemento: barras em cima/embaixo
+      contentHeight = rect.width / vidRatio;
+    } else {
+      // vídeo mais "estreito" que o elemento: barras nas laterais
+      contentWidth = rect.height * vidRatio;
+    }
+    const left = rect.left + (rect.width - contentWidth) / 2;
+    const top = rect.top + (rect.height - contentHeight) / 2;
+    return { left, top, right: left + contentWidth, bottom: top + contentHeight };
+  }
+
+  vfsVideo.addEventListener('click', (e) => {
+    const contentRect = getVfsVideoContentRect();
+    const insideVideo = e.clientX >= contentRect.left && e.clientX <= contentRect.right &&
+                        e.clientY >= contentRect.top && e.clientY <= contentRect.bottom;
+    if (!insideVideo) {
+      closeVideoFullscreen();
+      return;
+    }
+    if (vfsVideo.paused) vfsVideo.play().catch(() => {});
+    else vfsVideo.pause();
+  });
+
+  // Botão grande "🔃" — reinicia o vídeo do zero e continua tocando
+  vfsRestart.addEventListener('click', (e) => {
+    e.stopPropagation();
+    vfsVideo.currentTime = 0;
+    vfsVideo.play().catch(() => {});
+  });
+
+  // Botões ◀️ / ▶️ — igual stories do Instagram: vão pro vídeo
+  // anterior/próximo sem sair da tela cheia
+  vfsPrev.addEventListener('click', (e) => {
+    e.stopPropagation();
+    vfsGoToRelative(-1);
+  });
+
+  vfsNext.addEventListener('click', (e) => {
+    e.stopPropagation();
+    vfsGoToRelative(1);
+  });
+
+  vfsClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeVideoFullscreen();
+  });
+
+  // Toque fora do vídeo (na área preta) também fecha
+  videoFullscreenBackdrop.addEventListener('click', (e) => {
+    if (e.target === videoFullscreenBackdrop) closeVideoFullscreen();
+  });
+
+  // Toggle filter panel
+  fab.addEventListener('click', (e) => {
+    e.stopPropagation();
+    filterPanel.classList.toggle('visible');
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!filterPanel.contains(e.target) && e.target !== fab) {
+      filterPanel.classList.remove('visible');
+    }
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.filter;
+      activeFilter = val;
+      filterPanel.classList.remove('visible');
+
+      // Update FAB appearance
+      if (val) {
+        fab.classList.add('active');
+        fab.textContent = val === 'CASA' ? '🏠' : val === 'RUA' ? '🚶' : '⚡';
+        fab.innerHTML += `<span class="fab-label">${val}</span>`;
+      } else {
+        fab.classList.remove('active');
+        fab.textContent = '🏷️';
+        fab.innerHTML += `<span class="fab-label">FILTRO</span>`;
+      }
+
+      // Update filter button styles
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('selected'));
+      if (val) btn.classList.add('selected');
+
+      applyFilterAndSort();
+    });
+  });
+
+  function applyFilterAndSort() {
+    const grid = document.getElementById('grid');
+    const gridMatch = document.getElementById('gridMatch');
+    const sectionMatchHeader = document.getElementById('sectionMatchHeader');
+    const sectionMatchLabel = document.getElementById('sectionMatchLabel');
+    const sectionOthersHeader = document.getElementById('sectionOthersHeader');
+    const sectionDivider = document.getElementById('sectionDivider');
+
+    // Collect ALL wrappers from both grids
+    const wrappers = Array.from(document.querySelectorAll('.cell-wrapper'));
+    if (!wrappers.length) return;
+
+    wrappers.forEach(w => w.classList.remove('filter-match'));
+
+    if (!activeFilter) {
+      // No filter: move everything back to main grid, hide match section
+      wrappers.forEach(w => grid.appendChild(w));
+      gridMatch.style.display = 'none';
+      sectionMatchHeader.style.display = 'none';
+      sectionOthersHeader.style.display = 'none';
+      sectionDivider.style.display = 'none';
+
+      // Restore original order
+      const meta = loadMeta();
+      meta.forEach((item, idx) => {
+        const w = document.querySelector(`.cell-wrapper[data-id="${item.id}"]`);
+        if (w) w.style.order = idx;
+      });
+    } else {
+      const matching = [];
+      const others = [];
+
+      wrappers.forEach(w => {
+        const id = w.dataset.id;
+        const meta = getMetaItem(id) || {};
+        const cats = meta.categories || [];
+        const costs = meta.costs || [];
+
+        if (cats.includes(activeFilter)) {
+          w.classList.add('filter-match');
+          w.style.order = costs.length;
+          matching.push(w);
+        } else {
+          w.style.order = '';
+          others.push(w);
+        }
+      });
+
+      // Move matching cards to gridMatch
+      matching.forEach(w => gridMatch.appendChild(w));
+      // Move others to main grid
+      others.forEach(w => grid.appendChild(w));
+
+      // Show/hide sections
+      const hasMatch = matching.length > 0;
+      const hasOthers = others.length > 0;
+
+      gridMatch.style.display = hasMatch ? 'grid' : 'none';
+      sectionMatchHeader.style.display = hasMatch ? 'block' : 'none';
+      sectionOthersHeader.style.display = hasOthers ? 'block' : 'none';
+      sectionDivider.style.display = (hasMatch && hasOthers) ? 'block' : 'none';
+
+      // Update match label with count
+      const filterEmoji = activeFilter === 'CASA' ? '🏠' : activeFilter === 'RUA' ? '🚶' : '⚡';
+      sectionMatchLabel.textContent = `${filterEmoji} ${activeFilter} — ${matching.length} vídeo${matching.length !== 1 ? 's' : ''}`;
+
+      // Update others label: list the unique categories present + count
+      if (hasOthers) {
+        const catEmojiMap = { 'CASA': '🏠', 'RUA': '🚶', 'IMPROVISO': '⚡' };
+        const otherCatSet = new Set();
+        others.forEach(w => {
+          const m = getMetaItem(w.dataset.id) || {};
+          (m.categories || []).forEach(c => { if (c) otherCatSet.add(c); });
+        });
+        const catParts = Array.from(otherCatSet).map(c => `${catEmojiMap[c] || ''} ${c}`).join(' · ');
+        const label = catParts ? `${catParts} — ${others.length}` : `${others.length} vídeo${others.length !== 1 ? 's' : ''}`;
+        document.getElementById('sectionOthersLabel').textContent = label;
+      }
+    }
+
+    // Re-render all footers so green/grey split reflects the new filter
+    wrappers.forEach(w => {
+      const cell = w.querySelector('.cell');
+      if (cell) renderCellFooter(cell);
+    });
+
+    // Aplica os neons verde/vermelho do checklist de itens e reordena os completos pro topo
+    applyChecklistHighlight();
+  }
+
+  // Mostra, atrás da folha de categorias, o mesmo vídeo/foto do card
+  // clicado — quase em tela cheia, ocupando o espaço que sobra acima
+  // da caixa (a caixa cobre o resto por cima).
+  function setCatPanelBackground(cell) {
+    const cellVideo = cell.querySelector('video');
+    const cellImg = cell.querySelector('img');
+
+    // Limpa estado anterior
+    catPanelBgVideo.pause();
+    catPanelBgVideo.removeAttribute('src');
+    catPanelBgVideo.load();
+    catPanelBgVideo.classList.remove('visible');
+    catPanelBgImg.removeAttribute('src');
+    catPanelBgImg.classList.remove('visible');
+    if (catPanelBgObjectUrl) {
+      URL.revokeObjectURL(catPanelBgObjectUrl);
+      catPanelBgObjectUrl = null;
+    }
+
+    if (cellVideo) {
+      const blob = videoBlobMap.get(cellVideo);
+      if (blob) {
+        // Mesmo cuidado do vídeo em tela cheia: libera os decoders da
+        // grade antes de tocar mais um vídeo, pra não estourar o limite
+        // do Android e o fundo ficar em branco.
+        activeVideoQueue.slice().forEach(v => deactivateVideo(v));
+        catPanelBgObjectUrl = URL.createObjectURL(blob);
+        catPanelBgVideo.src = catPanelBgObjectUrl;
+        catPanelBgVideo.muted = false;
+      } else if (cellVideo.poster) {
+        // vídeo ainda não carregado — usa o poster como fundo estático
+        catPanelBgImg.src = cellVideo.poster;
+        catPanelBgImg.classList.add('visible');
+        return;
+      } else {
+        return;
+      }
+      catPanelBgVideo.classList.add('visible');
+      catPanelBgVideo.play().catch(() => {});
+    } else if (cellImg) {
+      catPanelBgImg.src = cellImg.src;
+      catPanelBgImg.classList.add('visible');
+    }
+  }
+
+  catPanelBgVideo.addEventListener('click', () => {
+    if (catPanelBgVideo.paused) catPanelBgVideo.play().catch(() => {});
+    else catPanelBgVideo.pause();
+  });
+
+  function clearCatPanelBackground() {
+    catPanelBgVideo.pause();
+    catPanelBgVideo.removeAttribute('src');
+    catPanelBgVideo.load();
+    catPanelBgVideo.classList.remove('visible');
+    catPanelBgImg.removeAttribute('src');
+    catPanelBgImg.classList.remove('visible');
+    if (catPanelBgObjectUrl) {
+      URL.revokeObjectURL(catPanelBgObjectUrl);
+      catPanelBgObjectUrl = null;
+    }
+  }
+
+  // ── Per-video category panel ──
+  function openCatPanel(cell) {
+    currentCatCell = cell;
+    const id = cell.dataset.id;
+    const meta = getMetaItem(id) || {};
+    const cats = meta.categories || [];
+    const costs = meta.costs || [];
+
+    // Update chip selected state
+    document.querySelectorAll('#catChips .cat-chip').forEach(chip => {
+      chip.classList.toggle('selected', cats.includes(chip.dataset.cat));
+    });
+
+    // Render costs
+    renderCostList(costs);
+
+    setCatPanelBackground(cell);
+
+    catPanelBackdrop.classList.add('visible');
+    document.body.classList.add('vfs-open'); // esconde o header também nesse painel
+  }
+
+  function closeCatPanel() {
+    // "Pronto" já confirma a subida pro grupo do checklist sozinho —
+    // não precisa mais tocar no ⬆️ separado depois.
+    if (currentCatCell) {
+      const id = currentCatCell.dataset.id;
+      const pending = getPendingPromotion();
+      if (pending.has(id)) {
+        pending.delete(id);
+        savePendingPromotion(pending);
+      }
+    }
+    catPanelBackdrop.classList.remove('visible');
+    document.body.classList.remove('vfs-open'); // mostra o header de novo
+    currentCatCell = null;
+    costInput.value = '';
+    clearCatPanelBackground();
+    applyChecklistHighlight();
+    applyFilterAndSort();
+
+    // setCatPanelBackground() descarrega (unloadVideoSrc) todos os vídeos
+    // da grade pra liberar decoders antes de tocar o vídeo de fundo do
+    // painel — igual o fullscreen faz. Só que, ao contrário do
+    // closeVideoFullscreen(), esse fechamento aqui nunca recarregava esses
+    // vídeos de volta, e por isso ficavam pretos só depois de fechar o
+    // painel de categoria (o "+"). Reaplica a mesma checagem de "tá na
+    // tela?" usada no fullscreen pra reativar o que precisa.
+    requestAnimationFrame(() => {
+      allFrontVideos.forEach(video => {
+        const rect = video.getBoundingClientRect();
+        const isOnScreen = rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight) &&
+                            rect.right > 0 && rect.left < (window.innerWidth || document.documentElement.clientWidth);
+        if (isOnScreen) {
+          visibleFrontVideos.add(video);
+          activateVideo(video);
+        }
+      });
+    });
+  }
+
+  document.getElementById('catPanelClose').addEventListener('click', closeCatPanel);
+  catPanelBackdrop.addEventListener('click', (e) => {
+    if (e.target === catPanelBackdrop) closeCatPanel();
+  });
+
+  document.querySelectorAll('#catChips .cat-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (!currentCatCell) return;
+      const id = currentCatCell.dataset.id;
+      const meta = getMetaItem(id) || {};
+      const cats = meta.categories ? [...meta.categories] : [];
+      const cat = chip.dataset.cat;
+
+      const idx = cats.indexOf(cat);
+      if (idx >= 0) cats.splice(idx, 1);
+      else cats.push(cat);
+
+      updateMetaItem(id, { categories: cats });
+      chip.classList.toggle('selected', cats.includes(cat));
+      renderCellFooter(currentCatCell);
+    });
+  });
+
+  function renderCostList(costs) {
+    costList.innerHTML = '';
+    costs.forEach((c, i) => {
+      const row = document.createElement('div');
+      row.className = 'cost-item-row';
+      row.innerHTML = `<span class="cost-item-text">${c}</span>`;
+      const del = document.createElement('button');
+      del.className = 'cost-delete-x';
+      del.textContent = '×';
+      del.addEventListener('click', () => {
+        if (!currentCatCell) return;
+        const id = currentCatCell.dataset.id;
+        const m = getMetaItem(id) || {};
+        const newCosts = (m.costs || []).filter((_, j) => j !== i);
+        updateMetaItem(id, { costs: newCosts });
+        renderCostList(newCosts);
+        renderCellFooter(currentCatCell);
+        applyChecklistHighlight();
+      });
+      row.appendChild(del);
+      costList.appendChild(row);
+    });
+  }
+
+  function addCost() {
+    const text = costInput.value.trim();
+    if (!text || !currentCatCell) return;
+    const id = currentCatCell.dataset.id;
+    const meta = getMetaItem(id) || {};
+    const hadNoItemsBefore = (meta.costs || []).length === 0;
+    const costs = [...(meta.costs || []), text];
+    updateMetaItem(id, { costs });
+
+    // Só entra em "espera de confirmação" (⬆️) quem NÃO tinha nenhum item
+    // antes deste. Vídeo que já tinha item continua exatamente onde está.
+    if (hadNoItemsBefore) {
+      const pending = getPendingPromotion();
+      pending.add(id);
+      savePendingPromotion(pending);
+    }
+
+    costInput.value = '';
+    renderCostList(costs);
+    renderCellFooter(currentCatCell);
+    applyChecklistHighlight();
+  }
+
+  document.getElementById('costAddBtn').addEventListener('click', addCost);
+  costInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') addCost(); });
+
+  // ── Popup "..." de sugestões: mostra os itens já usados em outros
+  // vídeos (mesma lista da checklist ✅ flutuante) e, ao escolher um,
+  // só cola o texto no campo de custo — como um copiar/colar de 1 clique,
+  // pra quem repete os mesmos itens em vários vídeos.
+  const costSuggestBackdrop = document.getElementById('costSuggestBackdrop');
+  const costSuggestList = document.getElementById('costSuggestList');
+  const costSuggestEmpty = document.getElementById('costSuggestEmpty');
+
+  function renderCostSuggestList() {
+    const favorites = getFavoriteItems();
+    const allItems = getAllUniqueItemTexts();
+
+    // Favoritos (⭐) primeiro, igual à checklist flutuante — dentro de
+    // cada grupo (favorito / não favorito), ordem alfabética.
+    allItems.sort((a, b) => {
+      const favA = favorites.has(a.norm) ? 1 : 0;
+      const favB = favorites.has(b.norm) ? 1 : 0;
+      if (favA !== favB) return favB - favA;
+      return a.text.localeCompare(b.text, 'pt-BR', { sensitivity: 'base' });
+    });
+
+    costSuggestList.innerHTML = '';
+
+    if (!allItems.length) {
+      costSuggestEmpty.style.display = 'block';
+      costSuggestList.style.display = 'none';
+      return;
+    }
+    costSuggestEmpty.style.display = 'none';
+    costSuggestList.style.display = 'flex';
+
+    allItems.forEach(({ norm, text }) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cost-suggest-item';
+      btn.textContent = favorites.has(norm) ? `⭐ ${text}` : text;
+      btn.addEventListener('click', () => {
+        costInput.value = text;
+        addCost();
+        closeCostSuggestPanel();
+      });
+      costSuggestList.appendChild(btn);
+    });
+  }
+
+  function openCostSuggestPanel() {
+    renderCostSuggestList();
+    costSuggestBackdrop.classList.add('visible');
+  }
+
+  function closeCostSuggestPanel() {
+    costSuggestBackdrop.classList.remove('visible');
+  }
+
+  document.getElementById('costSuggestBtn').addEventListener('click', openCostSuggestPanel);
+  document.getElementById('costSuggestClose').addEventListener('click', closeCostSuggestPanel);
+  costSuggestBackdrop.addEventListener('click', (e) => {
+    if (e.target === costSuggestBackdrop) closeCostSuggestPanel();
+  });
+
+  // Renders the footer tags+costs for a given cell element
+  function renderCellFooter(cell) {
+    const id = cell.dataset.id;
+    const wrapper = cell.closest('.cell-wrapper') || cell.parentElement;
+    if (!wrapper) return;
+
+    let footer = wrapper.querySelector('.cell-footer');
+    if (!footer) return;
+
+    const meta = getMetaItem(id) || {};
+    const cats = meta.categories || [];
+    const costs = meta.costs || [];
+
+    footer.innerHTML = '';
+
+    const greenCats = cats.filter(c => c !== 'IMPROVISO');
+    const redCats   = cats.filter(c => c === 'IMPROVISO');
+
+    // ── Single row: todas as tags lado a lado + botão + ──
+    const tagsRow = document.createElement('div');
+    tagsRow.className = 'cell-tags-row';
+
+    const catLabel = c => c === 'CASA' ? '🏠 ' + c : c === 'RUA' ? '🚶 ' + c : '⚡ ' + c;
+
+    if (activeFilter) {
+      // Com filtro ativo: tag do filtro destacada primeiro, resto normal
+      greenCats.filter(c => c === activeFilter).forEach(c => {
+        const tag = document.createElement('span');
+        tag.className = 'cell-tag green active';
+        tag.textContent = catLabel(c);
+        tagsRow.appendChild(tag);
+      });
+      greenCats.filter(c => c !== activeFilter).forEach(c => {
+        const tag = document.createElement('span');
+        tag.className = 'cell-tag green';
+        tag.textContent = catLabel(c);
+        tagsRow.appendChild(tag);
+      });
+    } else {
+      // Sem filtro: todas lado a lado
+      greenCats.forEach(c => {
+        const tag = document.createElement('span');
+        tag.className = 'cell-tag green';
+        tag.textContent = catLabel(c);
+        tagsRow.appendChild(tag);
+      });
+    }
+
+    redCats.forEach(c => {
+      const tag = document.createElement('span');
+      tag.className = 'cell-tag red';
+      tag.textContent = '⚡ ' + c;
+      tagsRow.appendChild(tag);
+    });
+
+    footer.appendChild(tagsRow);
+
+    // Botão de resposta (o que mostra "+" / "R") — vive no rodapé, junto das tags,
+    // e por isso é ocultado junto com elas quando o 🍄 é ativado. Reaproveita o
+    // MESMO elemento (não recria), preservando estado (has-answer/showing) e listeners.
+    if (cell._addBtn) {
+      footer.appendChild(cell._addBtn);
+    }
+
+    // Custos — num elemento separado FORA do footer, sempre visível
+    let costsEl = wrapper.querySelector('.cell-costs-always');
+    if (!costsEl) {
+      costsEl = document.createElement('div');
+      costsEl.className = 'cell-costs-always';
+      wrapper.appendChild(costsEl);
+    }
+    costsEl.innerHTML = '';
+    const owned = getOwnedItems();
+    const impossible = getImpossibleItems();
+    costs.forEach(c => {
+      const costEl = document.createElement('div');
+      const norm = normalizeItemText(c);
+      const isOwned = owned.has(norm);
+      const isImpossible = impossible.has(norm);
+      costEl.className = 'cell-cost-item ' + (isOwned ? 'cost-owned' : 'cost-missing') + (isImpossible ? ' cost-impossible' : '');
+      costEl.textContent = c;
+      costEl.dataset.norm = norm;
+      costEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openItemPopup(costs, id);
+      });
+      costsEl.appendChild(costEl);
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // INIT — recarrega tudo do IndexedDB ao abrir o app
+  // ═══════════════════════════════════════════════════════
+  // Carrega de fato os vídeos na tela (o processo lento, ~5min pra 270
+  // vídeos). Isolado numa função própria pra poder ser adiado até o
+  // backup estar garantido — ver init() logo abaixo.
+  async function startLoadingGallery() {
+    const items = loadMeta();
+    if (!items.length) return;
+
+    isInitialLoading = true;
+    emptyState.style.display = 'none';
+    for (const item of items) {
+      const blob = await getBlobFromDB(DB_FRONT, item.id);
+      const isMissingVideoPlaceholder = !blob && item.kind === 'video' && item.frontMissing;
+      if (!blob && !isMissingVideoPlaceholder) continue; // arquivo corrompido/ausente, pula
+
+      let thumbDataUrl = null;
+      if (item.kind === 'video' && blob) {
+        thumbDataUrl = await getThumbFromDB(item.id);
+        if (!thumbDataUrl) {
+          // Item antigo, salvo antes desta versão ter miniaturas — gera
+          // agora e guarda pra próxima vez não precisar mais.
+          thumbDataUrl = await generateVideoThumbnail(blob);
+          if (thumbDataUrl) await saveThumbToDB(item.id, thumbDataUrl);
+        }
+      }
+
+      // OBS: buildCell() sempre lê o meta MAIS RECENTE do localStorage
+      // pra desenhar texto/categoria/resposta — então se um backup foi
+      // importado enquanto este loop ainda estava rodando, esta célula
+      // já nasce com o texto certo, mesmo que "item" (capturado no
+      // início do init) esteja desatualizado.
+      await buildCell(item, blob, thumbDataUrl);
+      itemCount++;
+
+      // Reaplica o neon verde/vermelho da checklist a cada poucos itens,
+      // pra quem importou um backup no meio do carregamento ver as
+      // células novas já entrando com o destaque certo — sem precisar
+      // esperar os 270 vídeos terminarem de carregar.
+      if (itemCount % 6 === 0) maybeLiveRefreshChecklist(false);
+    }
+    isInitialLoading = false;
+    applyFilterAndSort();
+
+    // Rede de segurança: depois que tudo carregou e o layout se
+    // estabilizou, confere manualmente quais vídeos já estão na tela
+    // e garante que estejam ativados — cobre qualquer caso raro em que
+    // o IntersectionObserver não tenha disparado sozinho no load inicial.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        allFrontVideos.forEach(video => {
+          const rect = video.getBoundingClientRect();
+          const isOnScreen = rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight) &&
+                              rect.right > 0 && rect.left < (window.innerWidth || document.documentElement.clientWidth);
+          if (isOnScreen && !visibleFrontVideos.has(video)) {
+            visibleFrontVideos.add(video);
+            activateVideo(video);
+          }
+        });
+      });
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // GATE OBRIGATÓRIO DE BACKUP — abertura do app
+  // ═══════════════════════════════════════════════════════
+  // Guarda se ALGUM backup (leve ou antigo/pesado) já foi importado
+  // nesta instalação. Sobrevive a reloads normais (fica no localStorage),
+  // mas some junto com o resto se o Chrome for limpo — exatamente quando
+  // faz sentido pedir o backup de novo.
+  const BACKUP_IMPORTED_KEY = 'galeria_backup_importado_v1';
+  function hasImportedBackup() {
+    try { return localStorage.getItem(BACKUP_IMPORTED_KEY) === '1'; } catch (e) { return false; }
+  }
+  function markBackupImported() {
+    try { localStorage.setItem(BACKUP_IMPORTED_KEY, '1'); } catch (e) { /* sem storage, segue sem persistir a flag */ }
+  }
+
+  const backupGateBackdrop = document.getElementById('backupGateBackdrop');
+  const backupGateImportBtn = document.getElementById('backupGateImportBtn');
+  backupGateImportBtn.addEventListener('click', () => {
+    document.getElementById('importInput').click();
+  });
+
+  // Chamado assim que um backup (leve ou pesado) termina de ser aplicado
+  // com sucesso — seja pelo botão normal "Importar" ou pelo gate.
+  // skipGalleryLoad=true é usado pelo backup PESADO (antigo, com mídia
+  // embutida), que já constrói as células sozinho — chamar
+  // startLoadingGallery() de novo depois duplicaria tudo na tela.
+  function onBackupReady(skipGalleryLoad) {
+    const wasGated = backupGateBackdrop.classList.contains('visible');
+    markBackupImported();
+    backupGateBackdrop.classList.remove('visible');
+    if (wasGated && !skipGalleryLoad) {
+      // Só nesse momento os vídeos começam a carregar de fato.
+      startLoadingGallery();
+    }
+    // "Próxima etapa": abre o painel de checklist sozinho, tanto faz se
+    // o backup acabou de ser importado agora ou já existia de antes.
+    openChecklistAutomatically();
+  }
+
+  function openChecklistAutomatically() {
+    if (checklistBackdrop.classList.contains('visible')) return;
+    renderChecklistPanel();
+    checklistBackdrop.classList.add('visible');
+    fabChecklist.classList.add('active');
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // SEMPRE COMEÇA DO ZERO — apaga vídeos/miniaturas/lista salvos
+  // ═══════════════════════════════════════════════════════
+  // Manter vídeo guardado em cache de uma sessão pra outra vinha
+  // causando bugs (decoders travados, som duplicado, dados
+  // desatualizados). Por pedido, agora TODA vez que o site abre ele
+  // apaga tudo que tinha guardado antes e força recomeçar do zero:
+  // reimportar o backup + readicionar os vídeos.
+  //
+  // OBS IMPORTANTE: fazer essa limpeza no FECHAMENTO da aba
+  // (beforeunload/pagehide) NÃO é confiável — o navegador pode matar a
+  // página antes da operação no IndexedDB terminar (é assíncrona), o que
+  // acontece com frequência no celular. Por isso a limpeza acontece aqui,
+  // no INÍCIO da próxima abertura: o resultado que você vê é idêntico
+  // (tudo limpo toda vez que abre), só que garantido de verdade.
+  async function wipeEverythingForFreshStart() {
+    try { await dbClearAll(); } catch (e) { /* IndexedDB pode falhar em abas privadas etc — sem problema, segue o app */ }
+    try { localStorage.removeItem(META_KEY); } catch (e) {}
+    try { localStorage.removeItem(BACKUP_IMPORTED_KEY); } catch (e) {}
+  }
+
+  async function init() {
+    await wipeEverythingForFreshStart();
+
+    if (hasImportedBackup()) {
+      // Já tem backup de uma sessão anterior — pula a etapa de import
+      // e vai direto pra próxima (carregar vídeos + abrir checklist).
+      startLoadingGallery();
+      openChecklistAutomatically();
+    } else {
+      // Ainda não tem nenhum backup nesta instalação — bloqueia o
+      // carregamento até o usuário importar um.
+      backupGateBackdrop.classList.add('visible');
+    }
+  }
+
+  init();
+
+
+  // ═══════════════════════════════════════════════════════
+  // TOAST — feedback visual leve para export/import (sucesso/erro/progresso)
+  // ═══════════════════════════════════════════════════════
+  const toastEl = document.getElementById('appToast');
+  let toastHideTimer = null;
+
+  function showToast(title, body, type, sticky) {
+    toastEl.querySelector('.toast-title').textContent = title;
+    toastEl.querySelector('.toast-body').textContent = body || '';
+    toastEl.className = '';
+    if (type) toastEl.classList.add(type);
+    // força reflow pra reiniciar a transição mesmo se já estava visível
+    void toastEl.offsetWidth;
+    toastEl.classList.add('show');
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+    if (!sticky) {
+      toastHideTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+  }
+
+  function hideToast() {
+    if (toastHideTimer) clearTimeout(toastHideTimer);
+    toastEl.classList.remove('show');
+  }
+
+  function setBtnLoading(btn, loading, loadingText, normalText) {
+    btn.disabled = loading;
+    btn.textContent = loading ? loadingText : normalText;
+  }
+
+  // ═══════════════════════════════════════════════════════
+  // EXPORT / IMPORT — BACKUP LEVE, casado por nome de arquivo
+  // ═══════════════════════════════════════════════════════
+  // Backups antigos embutiam os vídeos/fotos inteiros em base64 no JSON.
+  // Isso fazia o arquivo ficar gigante e travava a IMPORTAÇÃO no Chrome
+  // (limite de tamanho de string do navegador). A mídia em si (o vídeo/foto)
+  // continua só no IndexedDB do aparelho — ela nunca precisa "viajar" no
+  // backup, porque adicionar o arquivo de novo manualmente (+ Adicionar
+  // mídia) é rápido e não trava nada, como você já percebeu.
+  //
+  // O que o backup guarda agora: pra cada vídeo/foto, o NOME ORIGINAL do
+  // arquivo + as categorias, os custos/tarefas e a resposta em texto (se
+  // houver) — ou seja, só texto, então o arquivo de backup fica minúsculo.
+  //
+  // Ao importar, cada item do backup procura na galeria atual um vídeo/foto
+  // com o MESMO nome de arquivo e aplica nele as categorias/tarefas/texto.
+  // Se o vídeo ainda não foi adicionado, o item do backup fica "sem par" —
+  // basta adicionar o vídeo com aquele nome depois e importar o mesmo
+  // backup de novo que ele casa certinho.
+  // ═══════════════════════════════════════════════════════
+  const exportBtnEl = document.getElementById('exportBtn');
+  const importBtnEl = document.getElementById('importBtn');
+  const EXPORT_BTN_LABEL = '⬆ Exportar';
+  const IMPORT_BTN_LABEL = '⬇ Importar';
+
+  function normalizeFileName(name) {
+    return (name || '').trim().toLowerCase();
+  }
+
+  async function exportData() {
+    if (exportBtnEl.disabled) return;
+    const now = new Date();
+    const meses = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+    const suggestedName = `GALERIA_TEXTOS_${now.getDate()}_${meses[now.getMonth()]}.json`;
+
+    setBtnLoading(exportBtnEl, true, 'Preparando…', EXPORT_BTN_LABEL);
+
+    try {
+      const meta = loadMeta();
+      const ownedItems = Array.from(getOwnedItems());
+      const favoriteItems = Array.from(getFavoriteItems());
+      const impossibleItems = Array.from(getImpossibleItems());
+
+      const items = meta.map(item => ({
+        fileName: item.fileName || null,
+        kind: item.kind,
+        categories: item.categories || [],
+        costs: item.costs || [],
+        answerType: item.answerType === 'text' ? 'text' : (item.answerType || null),
+        answerText: item.answerType === 'text' ? (item.answerText || '') : null
+      }));
+
+      const withName = items.filter(i => i.fileName).length;
+      const withoutName = items.length - withName;
+
+      const payload = {
+        version: 3,
+        type: 'light', // backup leve: sem mídia embutida, casado por nome de arquivo
+        exportedAt: now.toISOString(),
+        appName: 'Galeria',
+        summary: {
+          totalItems: items.length,
+          itemsWithFileName: withName,
+          itemsWithoutFileName: withoutName,
+          totalOwnedItems: ownedItems.length,
+          totalFavorites: favoriteItems.length,
+          totalImpossible: impossibleItems.length
+        },
+        items,
+        ownedItems,       // checklist "itens que tenho"
+        favoriteItems,    // itens marcados com estrela
+        impossibleItems   // itens marcados como "impossível no momento" (X vermelho)
+      };
+
+      // Backup leve (só texto) — nunca chega perto do limite de string,
+      // então JSON.stringify de uma vez só é seguro aqui.
+      const json = JSON.stringify(payload, null, 2);
+      const jsonBlob = new Blob([json], { type: 'application/json' });
+      const sizeKB = (jsonBlob.size / 1024).toFixed(1);
+
+      let saved = false;
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            types: [{ description: 'Backup Galeria (textos)', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonBlob);
+          await writable.close();
+          saved = true;
+        } catch (e) {
+          if (e.name === 'AbortError') {
+            setBtnLoading(exportBtnEl, false, '', EXPORT_BTN_LABEL);
+            return; // usuário cancelou o picker, sem erro
+          }
+          // Se falhar por outro motivo, cai no fallback abaixo
+        }
+      }
+
+      if (!saved) {
+        const url = URL.createObjectURL(jsonBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = suggestedName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      const warn = withoutName > 0
+        ? ` · ⚠ ${withoutName} sem nome salvo (adicionados antes desta versão, não casam por nome)`
+        : '';
+      showToast(
+        '✓ Backup exportado',
+        `${items.length} item(s) · ${favoriteItems.length} favorito(s) · ${ownedItems.length} checklist · ${sizeKB} KB${warn}`,
+        'success'
+      );
+    } catch (err) {
+      showToast('Erro ao exportar', err.message || String(err), 'error');
+    } finally {
+      setBtnLoading(exportBtnEl, false, '', EXPORT_BTN_LABEL);
+    }
+  }
+
+  exportBtnEl.addEventListener('click', exportData);
+  importBtnEl.addEventListener('click', () => {
+    if (importBtnEl.disabled) return;
+    document.getElementById('importInput').click();
+  });
+
+  document.getElementById('importInput').addEventListener('change', async function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data.items || !Array.isArray(data.items)) throw new Error('Formato inválido: arquivo não contém "items".');
+
+      const isLight = data.type === 'light' || !data.items.some(it => it.frontBase64);
+
+      if (!isLight) {
+        // Backup antigo (com mídia embutida) — ainda restaura tudo, mas
+        // arquivos grandes podem travar no Chrome. Prefira sempre gerar
+        // um novo backup leve a partir de agora.
+        if (!confirm(`Este é um backup ANTIGO (com vídeos/fotos embutidos), pode travar se for grande.\n\nImportar mesmo assim ${data.items.length} item(s)? Isso substituirá toda a galeria, a checklist e os favoritos atuais.`)) {
+          this.value = '';
+          return;
+        }
+        await importHeavyBackup(data);
+        onBackupReady(true);
+        this.value = '';
+        return;
+      }
+
+      // ── BACKUP LEVE: casa cada item do backup com um item atual pelo nome do arquivo ──
+      const currentMeta = loadMeta();
+      const currentByName = new Map();
+      currentMeta.forEach(m => {
+        if (!m.fileName) return;
+        const key = normalizeFileName(m.fileName);
+        if (!currentByName.has(key)) currentByName.set(key, []);
+        currentByName.get(key).push(m);
+      });
+
+      // Guarda o backup inteiro (casado por nome) pra também valer pros
+      // vídeos que ainda NÃO existem — cobre o caso de importar logo no
+      // começo de um upload em massa (Chrome zerado, adicionando os 270
+      // vídeos do zero), quando a maioria dos itens ainda nem tem meta
+      // criado. Cada vídeo novo consulta este mapa assim que é criado
+      // (ver addMediaCell).
+      const byNameForPending = new Map();
+      data.items.forEach(bItem => {
+        const key = normalizeFileName(bItem.fileName);
+        if (key) byNameForPending.set(key, bItem);
+      });
+      pendingLightBackup = { byName: byNameForPending };
+
+      const favCount = Array.isArray(data.favoriteItems) ? data.favoriteItems.length : 0;
+      const ownedCount = Array.isArray(data.ownedItems) ? data.ownedItems.length : 0;
+
+      if (!confirm(`Aplicar backup de textos/tarefas (${data.items.length} item(s), ${ownedCount} da checklist, ${favCount} favorito(s))?\n\nCada item casa pelo nome do arquivo de vídeo/foto já presente na galeria (ou que ainda vier a ser adicionado nesta sessão). Itens sem par ficam de fora até você adicionar o vídeo com aquele nome.`)) {
+        pendingLightBackup = null;
+        this.value = '';
+        return;
+      }
+
+      setBtnLoading(importBtnEl, true, 'Aplicando…', IMPORT_BTN_LABEL);
+
+      let matched = 0;
+      let unmatched = 0;
+      const unmatchedNames = [];
+
+      for (const bItem of data.items) {
+        const key = normalizeFileName(bItem.fileName);
+        const targets = key ? currentByName.get(key) : null;
+
+        if (!targets || targets.length === 0) {
+          unmatched++;
+          if (bItem.fileName) unmatchedNames.push(bItem.fileName);
+          continue;
+        }
+
+        for (const target of targets) {
+          const patch = {
+            categories: bItem.categories || [],
+            costs: bItem.costs || []
+          };
+          if (bItem.answerType === 'text') {
+            patch.answerType = 'text';
+            patch.answerText = bItem.answerText || '';
+          }
+          updateMetaItem(target.id, patch);
+          matched++;
+
+          // Atualiza a célula na tela agora, se ela já estiver montada
+          const cellEl = document.querySelector(`.cell[data-id="${target.id}"]`);
+          if (cellEl) {
+            renderCellFooter(cellEl);
+            if (bItem.answerType === 'text') {
+              await renderAnswerContent(cellEl, target.id);
+              const addBtn = cellEl.parentElement.querySelector('.add-btn');
+              if (addBtn) { addBtn.textContent = 'R'; addBtn.classList.add('has-answer'); }
+            }
+          }
+        }
+      }
+
+      // Checklist ("itens que tenho"): sempre entra zerada na importação,
+      // não importa o que veio no backup — o usuário prefere marcar de
+      // novo do zero em vez de herdar o estado salvo.
+      // Favoritos e "impossíveis" continuam sendo restaurados normalmente.
+      saveOwnedItems(new Set());
+      if (Array.isArray(data.favoriteItems)) saveFavoriteItems(new Set(data.favoriteItems));
+      if (Array.isArray(data.impossibleItems)) saveImpossibleItems(new Set(data.impossibleItems));
+      if (typeof renderChecklistPanel === 'function') {
+        try { renderChecklistPanel(); } catch (e2) { /* painel pode não estar montado ainda */ }
+      }
+
+      applyFilterAndSort();
+      onBackupReady();
+
+      const unmatchedMsg = unmatched > 0
+        ? ` · ${unmatched} sem vídeo correspondente ainda`
+        : '';
+      // Se a galeria ainda está carregando (reabrindo o app) ou ainda
+      // está recebendo vídeos novos (upload em massa do zero), os itens
+      // que faltam vão casar sozinhos pelo nome do arquivo conforme cada
+      // vídeo entra — não precisa importar de novo depois.
+      const loadingMsg = (isInitialLoading || isBulkUploading)
+        ? ' · o restante vai receber os dados automaticamente conforme for carregando/adicionado'
+        : '';
+      showToast(
+        '✓ Backup de textos aplicado',
+        `${matched} item(s) casado(s) pelo nome${unmatchedMsg}${loadingMsg}`,
+        'success'
+      );
+
+      if (unmatched > 0) {
+        console.log('Itens do backup sem vídeo/foto correspondente na galeria:', unmatchedNames);
+      }
+
+    } catch (err) {
+      if (err && (err.name === 'RangeError' || /invalid string length/i.test(err.message || ''))) {
+        showToast('Erro ao importar', 'Esse backup é grande demais para o navegador ler de uma vez. Gere um novo backup leve (⬆ Exportar) e tente de novo.', 'error');
+      } else {
+        showToast('Erro ao importar', err.message || String(err), 'error');
+      }
+    } finally {
+      setBtnLoading(importBtnEl, false, '', IMPORT_BTN_LABEL);
+      this.value = '';
+    }
+  });
+
+  // Restaura um backup ANTIGO (com base64 embutido) — mantido só por
+  // compatibilidade com arquivos exportados antes desta atualização.
+  async function importHeavyBackup(data) {
+    pendingLightBackup = null; // backup antigo substitui tudo, não faz sentido casar por nome depois
+    setBtnLoading(importBtnEl, true, 'Preparando…', IMPORT_BTN_LABEL);
+    showToast('Importando backup', 'Restaurando itens, aguarde…', null, true);
+
+    revokeAllBlobs();
+    allFrontVideos.forEach(v => unloadVideoSrc(v));
+    await dbClearAll();
+    saveMeta([]);
+    grid.querySelectorAll('.cell-wrapper').forEach(c => c.remove());
+    document.getElementById('gridMatch').querySelectorAll('.cell-wrapper').forEach(c => c.remove());
+    videoObserver.disconnect();
+    visibleFrontVideos.clear();
+    activeVideoQueue.length = 0;
+    allFrontVideos.length = 0;
+    itemCount = 0;
+    emptyState.style.display = '';
+
+    for (const item of data.items) {
+      setBtnLoading(importBtnEl, true, `Importando ${itemCount + 1}/${data.items.length}…`, IMPORT_BTN_LABEL);
+
+      if (!item.frontBase64) {
+        if (item.kind === 'video' && item.frontMissing) {
+          const { frontBase64, backBase64, ...cleanItem } = item;
+          addMetaItem(cleanItem);
+          if (item.answerType && item.backBase64) {
+            const backRes = await fetch(item.backBase64);
+            const backBlob = await backRes.blob();
+            const backBuf = await backBlob.arrayBuffer();
+            await dbPut(DB_BACK, item.id, { buffer: backBuf, type: backBlob.type });
+          }
+          await buildCell(cleanItem, null);
+          itemCount++;
+        }
+        continue;
+      }
+
+      const frontRes = await fetch(item.frontBase64);
+      const frontBlob = await frontRes.blob();
+      const frontBuf = await frontBlob.arrayBuffer();
+      await dbPut(DB_FRONT, item.id, { buffer: frontBuf, type: frontBlob.type });
+
+      if (item.backBase64) {
+        const backRes = await fetch(item.backBase64);
+        const backBlob = await backRes.blob();
+        const backBuf = await backBlob.arrayBuffer();
+        await dbPut(DB_BACK, item.id, { buffer: backBuf, type: backBlob.type });
+      }
+
+      const { frontBase64, backBase64, ...cleanItem } = item;
+      addMetaItem(cleanItem);
+
+      const blobForCell = new Blob([frontBuf], { type: frontBlob.type });
+      const isVideo = frontBlob.type.startsWith('video/');
+
+      let thumbDataUrl = null;
+      if (isVideo) {
+        thumbDataUrl = await generateVideoThumbnail(blobForCell);
+        if (thumbDataUrl) await saveThumbToDB(item.id, thumbDataUrl);
+      }
+
+      await buildCell({ id: item.id, kind: isVideo ? 'video' : 'image' }, blobForCell, thumbDataUrl);
+      itemCount++;
+    }
+
+    // Checklist ("itens que tenho") sempre entra zerada, mesmo em backups
+    // antigos — ver comentário equivalente no import leve, acima.
+    saveOwnedItems(new Set());
+    if (Array.isArray(data.favoriteItems)) saveFavoriteItems(new Set(data.favoriteItems));
+    if (Array.isArray(data.impossibleItems)) saveImpossibleItems(new Set(data.impossibleItems));
+    if (typeof renderChecklistPanel === 'function') {
+      try { renderChecklistPanel(); } catch (e) { /* painel pode não estar montado ainda */ }
+    }
+
+    if (itemCount > 0) emptyState.style.display = 'none';
+    applyFilterAndSort();
+
+    showToast('✓ Backup antigo importado', `${itemCount} item(s) restaurado(s)`, 'success');
+  }
+</script>
+
+<script>
+  // Registra o service worker pra funcionar como PWA instalável
+  // (funciona offline depois da primeira visita, ícone na tela inicial).
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => {
+        console.warn('Falha ao registrar o service worker:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
